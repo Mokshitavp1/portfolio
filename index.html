@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mokshita VP - Machine Learning & AI</title>
+  <meta name="description"
+    content="Mokshita VP - B.Tech AI & ML student (batch 2028) with hands-on experience in Python, computer vision, RAG and full-stack development. Published technical author on freeCodeCamp." />
+  <meta name="theme-color" content="#F4F1EA" />
+
+  <!-- Open Graph / Twitter (add og:url and og:image once the site is deployed) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Mokshita VP - Machine Learning & AI" />
+  <meta property="og:description"
+    content="Computer vision, RAG and full-stack projects. Published technical author on freeCodeCamp. Open to internships." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Mokshita VP - Machine Learning & AI" />
+  <meta name="twitter:description"
+    content="Computer vision, RAG and full-stack projects. Published technical author on freeCodeCamp." />
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23181818'/%3E%3Crect x='10' y='10' width='12' height='12' fill='%23FF4F00'/%3E%3C/svg%3E" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Tailwind (pinned) -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { paper: '#F4F1EA', ink: '#181818', hair: '#D8D3C8', signal: '#FF4F00', paper2: '#EDE9DE' },
+          fontFamily: { serif: ['"Playfair Display"', 'Georgia', 'serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] }
+        }
+      }
+    }
+  </script>
+
+  <!-- React + Babel + GSAP + Three + Lucide (all pinned) -->
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin
+    src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: #F4F1EA;
+      color: #181818;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background .3s ease;
+    }
+
+    body.system {
+      background: #181818;
+      color: #F4F1EA;
+    }
+
+    ::selection {
+      background: #FF4F00;
+      color: #F4F1EA;
+    }
+
+    :focus-visible {
+      outline: 2px solid #FF4F00;
+      outline-offset: 2px;
+    }
+
+    /* ---------- paper grain ---------- */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: .035;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    body.system .grain {
+      opacity: 0;
+    }
+
+    /* ---------- mechanical press buttons ---------- */
+    .btn-press {
+      box-shadow: 0 3px 0 #181818;
+      transform: translateY(0);
+      transition: transform .08s cubic-bezier(.34, 1.56, .64, 1), box-shadow .08s cubic-bezier(.34, 1.56, .64, 1);
+      will-change: transform;
+    }
+
+    .btn-press:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #181818;
+    }
+
+    .btn-press:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 #181818;
+    }
+
+    /* ---------- works index rows ---------- */
+    .work-row {
+      transition: background .18s ease, padding-left .25s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .work-row:hover {
+      background: rgba(24, 24, 24, .035);
+      padding-left: 1.25rem;
+    }
+
+    .work-row:hover .work-title {
+      color: #FF4F00;
+    }
+
+    .work-title {
+      transition: color .15s ease;
+    }
+
+    /* ---------- globe node labels: name shows on the front-facing node and on hover ---------- */
+    .gnode .gname {
+      display: none;
+    }
+
+    .gnode[data-front="1"] .gname,
+    .gnode:hover .gname,
+    .gnode:focus-visible .gname {
+      display: inline;
+    }
+
+    /* ---------- drawer ---------- */
+    .drawer {
+      transition: transform .45s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    @keyframes blink {
+
+      0%,
+      49% {
+        opacity: 1
+      }
+
+      50%,
+      100% {
+        opacity: 0
+      }
+    }
+
+    .blink {
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes scanline {
+      from {
+        transform: translateX(-100%)
+      }
+
+      to {
+        transform: translateX(400%)
+      }
+    }
+
+    .scanline {
+      animation: scanline 2.6s linear infinite;
+    }
+
+    /* ---------- contact sheet filmstrip ---------- */
+    .filmstrip {
+      cursor: grab;
+      scrollbar-width: none;
+    }
+
+    .filmstrip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filmstrip.dragging {
+      cursor: grabbing;
+    }
+
+    .frame-card {
+      transition: transform .2s cubic-bezier(.22, 1, .36, 1), border-color .2s;
+    }
+
+    .frame-card:hover {
+      transform: translateY(-6px);
+      border-color: #FF4F00;
+    }
+
+    .stamp {
+      transition: transform .35s cubic-bezier(.34, 1.8, .5, 1), opacity .2s;
+    }
+
+    .lens {
+      transition: opacity .15s;
+    }
+
+    input,
+    textarea {
+      outline: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .blink,
+      .scanline {
+        animation: none;
+      }
+
+      .drawer,
+      .work-row,
+      .frame-card,
+      .btn-press {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a href="#works"
+    class="sr-only focus:not-sr-only fixed top-2 left-2 z-[100] bg-ink text-paper font-mono text-xs px-3 py-2">Skip to
+    work</a>
+  <div id="root"></div>
+  <div class="grain"></div>
+  <noscript>
+    <p style="padding:6rem 2rem;font-family:monospace">Mokshita VP - B.Tech AI &amp; ML. This portfolio needs
+      JavaScript. GitHub: github.com/Mokshitavp1</p>
+  </noscript>
+
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    /* ================================================================
+       SITE CONFIG — everything below is taken from the resume
+    ================================================================ */
+    const SITE = {
+      email: 'mokshitavp@gmail.com',
+      github: 'https://github.com/Mokshitavp1',
+      linkedin: 'https://www.linkedin.com/in/mokshita-v-p-479296347/',
+      fcc: 'https://www.freecodecamp.org/news/author/vpmokshita/',
+      medium: 'https://medium.com/@mokshitavp',
+      resume: 'resume.pdf'                                  /* keep resume.pdf in the same folder as this file */
+    };
+
+    /* ================================================================
+       DATA — selected works
+       links.repo / links.demo / links.writeup: paste URLs and the
+       buttons appear in each case file automatically.
+       pipeline: drives the BLUEPRINT view.
+    ================================================================ */
+    const PROJECTS = [
+      {
+        id: 'clerk', no: '01', title: 'Clerk', year: '2026', type: 'Legal Research RAG',
+        stack: ['React', 'TypeScript', 'Vite', 'Express', 'PDF.js', 'Ollama'],
+        role: 'Built the on-device RAG assistant, implemented hybrid retrieval with FAST / DEEP / AUTO query modes, and designed the citation-grounded output.',
+        impact: 'Answers grounded in case law - or not given at all.',
+        metrics: [['RETRIEVAL', 'hash-vector + BM25'], ['MODEL', 'Qwen2.5-7B via Ollama'], ['MODES', 'FAST · DEEP · AUTO'], ['RESULT', '2nd · startup pitch']],
+        note: 'A fully on-device legal research assistant for Indian contract law, built over Supreme Court judgments on Contract Act §74, so a lawyer’s queries and documents never leave their machine. When it cannot ground a claim it returns “no verified answer found” instead of hallucinating. 2nd place at the startup pitch competition held at Kommuri Pratap Reddy Institute of Technology.',
+        art: 'columns',
+        links: { repo: '', demo: '', writeup: '' },
+        pipeline: [
+          { label: 'QUERY PATH', steps: ['QUERY', 'HYBRID RETRIEVAL · BM25 + HASH-VECTOR', 'QUERY MODE · FAST / DEEP / AUTO', 'LOCAL LLM · QWEN2.5-7B (OLLAMA)', 'CITATION CHECK', 'VERIFIED ANSWER  |  “NO VERIFIED ANSWER FOUND”'] }
+        ]
+      },
+      {
+        id: 'sahay', no: '02', title: 'Sahay', year: '2026', type: 'Dementia Care Platform',
+        stack: ['React', 'Node.js', 'IndexedDB', 'REST APIs'],
+        role: 'Built the shared adaptive-difficulty engine, designed the comfort de-escalation system, owned the pattern-recognition memory game end-to-end, and kept a 6-person team aligned through a shared contracts spec.',
+        impact: 'When a bad day starts, the app notices - before anyone has to ask.',
+        metrics: [['TEAM', '6 engineers'], ['ENGINE', 'tracker + tier rules'], ['GAMES', '4 cognitive therapy games'], ['RESULT', '2nd · SIH internal']],
+        note: 'A dementia care platform. A rolling performance tracker with rule-based tier adjustment scales difficulty across four cognitive therapy games, and a comfort de-escalation system detects patient distress and alerts caregivers through a dashboard. 2nd place in the internal Smart India Hackathon at SIT Hyderabad.',
+        art: 'wave',
+        links: { repo: '', demo: '', writeup: '' },
+        pipeline: [
+          { label: 'DIFFICULTY ENGINE', steps: ['SESSION RESULTS', 'ROLLING PERFORMANCE TRACKER', 'RULE-BASED TIER ADJUSTMENT', 'DIFFICULTY ACROSS 4 GAMES'] },
+          { label: 'COMFORT SYSTEM', steps: ['PATIENT DISTRESS DETECTED', 'COMFORT DE-ESCALATION', 'CAREGIVER DASHBOARD ALERT'] }
+        ]
+      },
+      {
+        id: 'fashion', no: '03', title: 'Fashion Assistant', year: '2024-25', type: 'Wardrobe & Outfit Recommendation',
+        stack: ['Python', 'FastAPI', 'React', 'Redis', 'Celery', 'YOLOv8', 'Docker'],
+        role: 'Integrated a pretrained YOLOv8 model for clothing and pose analysis, built a feedback-driven learning loop for recommendations, and designed the full-stack system with isolated per-account data, containerised with Docker.',
+        impact: 'A closet that has opinions — and learns from you ignoring them.',
+        metrics: [['GITHUB', '14 ★ · 4 forks'], ['LOAD TEST', '100% @ 8 concurrent'], ['P99 LATENCY', '2.1 s'], ['DEPLOY', 'Render · Docker']],
+        note: 'Clothing and pose analysis runs through a real-world data-preprocessing and feature-extraction pipeline, and a feedback loop evaluates recommendations against user feedback so suggestions improve over time. Documented in a public technical walkthrough. Load-tested honestly: the first run hit 87.5% success at concurrency 8 — five HTTP 503s from a 0.2 s semaphore timeout on four image-job slots. Raising it to 10 s gave 100% success, with p99 moving from 1.1 s to 2.1 s. Both runs are documented in the repo README.',
+        art: 'grid',
+        links: { repo: '', demo: '', writeup: '' },
+        pipeline: [
+          { label: 'VISION + LEARNING LOOP', steps: ['IMAGE', 'YOLOv8 · CLOTHING + POSE', 'FEATURE EXTRACTION', 'OUTFIT RECOMMENDATION', 'USER FEEDBACK', 'LOOPS BACK · BETTER SUGGESTIONS'] },
+          { label: 'FULL-STACK · CONTAINERISED WITH DOCKER', steps: ['REACT UI', 'FASTAPI', 'CELERY + REDIS JOBS', 'ISOLATED PER-ACCOUNT DATA'] }
+        ]
+      },
+      {
+        id: 'flood', no: '04', title: 'Flash Flood Warning', year: '2025', type: 'Early-Warning Pipeline',
+        stack: ['Python', 'Satellite seqs', 'Terrain data', 'Flow routing'],
+        role: 'Combines weather observations, satellite sequences, terrain and downhill flow routing for downstream risk.',
+        impact: 'Floods do not care where the rain decided to fall.',
+        metrics: [['INPUT', 'weather + satellite'], ['MODEL', 'downhill routing'], ['RISK', 'downstream zones'], ['HORIZON', 'early warning']],
+        note: 'A pipeline that asks: if rain falls here, where does the water go? Terrain-weighted flow routing flags communities downhill of intense cells.',
+        art: 'contour',
+        links: { repo: '', demo: '', writeup: '' },
+        pipeline: [
+          { label: 'INPUTS → MODEL → OUTPUT', steps: ['WEATHER + SATELLITE + TERRAIN', 'DOWNHILL FLOW ROUTING', 'DOWNSTREAM RISK ZONES'] }
+        ]
+      },
+      {
+        id: 'sonar', no: '05', title: 'Acoustic Sonar', year: '2026', type: 'Laptop-Only Sonar',
+        stack: ['Python', 'Cross-correlation', 'Flask', 'matplotlib'],
+        role: 'Chirp generation, echo detection via cross-correlation, and a live visualisation dashboard — designed to run on a stock laptop with zero external hardware.',
+        impact: 'Turns my laptop into a bat.',
+        metrics: [['PIPELINE', 'chirp → x-corr → range'], ['HARDWARE', 'speaker + mic only'], ['FINDING', 'mic DSP strips ultrasound'], ['STATUS', 'prototype']],
+        note: 'The signal pipeline is built; the interesting problem turned out to be hardware. The laptop mic’s built-in enhancement filters out everything outside human hearing, so ultrasonic echoes never arrive. Open directions: a near-inaudible 8–12 kHz band, the browser Web Audio API, and broadband click impulses.',
+        art: 'sonar',
+        links: { repo: '', demo: '', writeup: '' },
+        pipeline: [
+          { label: 'ECHO PIPELINE', steps: ['CHIRP GENERATION', 'LAPTOP SPEAKER', 'MIC · ECHO CAPTURE', 'CROSS-CORRELATION', 'RANGE ESTIMATE', 'LIVE DASHBOARD'] }
+        ]
+      }
+    ];
+
+    /* Skills — straight from the resume */
+    const SKILLS = [
+      ['Languages', 'Python · TypeScript · JavaScript · C · HTML', 'code'],
+      ['ML & AI', 'Computer Vision · YOLOv8 · Recommendation Systems · Feature Engineering · Data Preprocessing · Model Evaluation', 'brain'],
+      ['LLMs & Retrieval', 'RAG · Hybrid Retrieval (BM25 + Vector Search) · Local LLMs (Ollama) · Citation Grounding · Prompt Engineering', 'search'],
+      ['Frameworks & Tools', 'FastAPI · React · Vite · Express · Node.js · Docker · Redis · Celery · SQLite · Git · Linux · WebSockets', 'wrench']
+    ];
+
+    /* Contact sheet frames: writing, honours, skills */
+    const SHEET = [
+      { tag: 'WRITING', title: 'freeCodeCamp.org', meta: '2 technical articles on full-stack architecture and Python internals ↗', icon: 'pen-line', href: SITE.fcc },
+      { tag: 'WRITING', title: 'Medium · InPlainEnglish', meta: 'A first-year project build, documented from ideation to execution ↗', icon: 'newspaper', href: SITE.medium },
+      { tag: 'HONOURS', title: '2nd place', meta: 'Startup pitch competition · Kommuri Pratap Reddy Institute of Technology', icon: 'trophy' },
+      { tag: 'HONOURS', title: '2nd place', meta: 'Internal Smart India Hackathon · SIT Hyderabad', icon: 'trophy' },
+      { tag: 'HONOURS', title: '2nd place', meta: 'Ethical hacking hackathon', icon: 'trophy' },
+      { tag: 'HONOURS', title: 'Merit Scholarship', meta: 'Awarded for academic performance', icon: 'graduation-cap' },
+      ...SKILLS.map(([title, meta, icon]) => ({ tag: 'SKILLS', title, meta, icon }))
+    ];
+
+    /* The Record — ledger format */
+    const EDUCATION = [
+      ['B.Tech, AI & ML', 'Symbiosis Institute of Technology, Hyderabad'],
+      ['Batch', '2024 – 2028'],
+      ['GPA', '8.51']
+    ];
+    const ROLES = [
+      ['Vice President', 'Placement & Training Cell'],
+      ['Chair', 'ACM Student Chapter'],
+      ['Content Developer', 'Innovatorsinc (SIT Hyderabad)']
+    ];
+
+    /* ================================================================
+       ICON — lucide icons rendered outside React's reconciliation
+       (lucide swaps <i> for <svg>, which breaks React if React owns the node)
+    ================================================================ */
+    function Icon({ name, className }) {
+      const ref = useRef(null);
+      useEffect(() => {
+        const el = ref.current;
+        if (!el || !window.lucide) return;
+        el.innerHTML = '<i data-lucide="' + name + '" class="' + (className || '') + '"></i>';
+        window.lucide.createIcons();
+      }, [name, className]);
+      return <span ref={ref} className="inline-flex items-center justify-center leading-none" aria-hidden="true"></span>;
+    }
+
+    /* ================================================================
+       PREVIEW ART — generative SVG “prints” per project
+    ================================================================ */
+    function PreviewArt({ art }) {
+      const ink = '#181818', sig = '#FF4F00', hair = '#D8D3C8';
+      const S = { width: '100%', height: '100%', display: 'block' };
+      if (art === 'sonar') return (
+        <svg viewBox="0 0 300 190" style={S}>
+          <rect width="300" height="190" fill="#EDE9DE" />
+          {[70, 110, 150, 190].map(r => <circle key={r} cx="150" cy="95" r={r} fill="none" stroke={hair} strokeWidth="1" />)}
+          <circle cx="150" cy="95" r="150" fill="none" stroke={ink} strokeWidth="1.5" strokeDasharray="4 6" />
+          <line x1="150" y1="95" x2="285" y2="40" stroke={sig} strokeWidth="2" />
+          <line x1="150" y1="95" x2="150" y2="25" stroke={hair} strokeWidth="1" />
+          <circle cx="236" cy="62" r="5" fill="none" stroke={sig} strokeWidth="2" />
+          <circle cx="150" cy="95" r="4" fill={ink} />
+          <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>ECHO Δt → DISTANCE</text>
+        </svg>
+      );
+      if (art === 'grid') return (
+        <svg viewBox="0 0 300 190" style={S}>
+          <rect width="300" height="190" fill="#EDE9DE" />
+          {Array.from({ length: 6 }).map((_, i) => (
+            <g key={i}>
+              <rect x={16 + i * 46} y={i % 2 ? 28 : 52} width="34" height={i % 2 ? 44 : 70} fill="none" stroke={i === 3 ? sig : ink} strokeWidth={i === 3 ? 2 : 1.2} />
+              <rect x={16 + i * 46} y={i % 2 ? 128 : 150} width="34" height="18" fill="none" stroke={hair} />
+            </g>
+          ))}
+          <text x="12" y="16" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>YOLOv8 · CLOTHING + POSE</text>
+        </svg>
+      );
+      if (art === 'wave') return (
+        <svg viewBox="0 0 300 190" style={S}>
+          <rect width="300" height="190" fill="#EDE9DE" />
+          {Array.from({ length: 24 }).map((_, i) => {
+            const h = 30 + Math.sin(i * .7) * 22 + (i === 12 ? 36 : 0);
+            return <rect key={i} x={20 + i * 11} y={95 - h / 2} width="5" height={h} fill={i === 12 ? sig : ink} opacity={i === 12 ? 1 : .75} />;
+          })}
+          <line x1="10" y1="95" x2="290" y2="95" stroke={hair} />
+          <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>ROLLING PERFORMANCE TRACKER</text>
+        </svg>
+      );
+      if (art === 'contour') return (
+        <svg viewBox="0 0 300 190" style={S}>
+          <rect width="300" height="190" fill="#EDE9DE" />
+          {[30, 55, 80, 105, 130].map((r, i) => (
+            <path key={r} d={`M ${40 + i * 10} 160 Q ${90 + i * 8} ${80 - i * 10} ${150} ${100 - i * 14} T ${270 - i * 14} 40`} fill="none" stroke={i === 3 ? sig : ink} strokeWidth={i === 3 ? 2 : 1} />
+          ))}
+          <circle cx="150" cy="86" r="5" fill={sig} />
+          <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>DOWNHILL FLOW → RISK ZONE</text>
+        </svg>
+      );
+      return (
+        <svg viewBox="0 0 300 190" style={S}>
+          <rect width="300" height="190" fill="#EDE9DE" />
+          {Array.from({ length: 7 }).map((_, i) => (
+            <rect key={i} x={24 + i * 36} y={i % 2 ? 40 : 70} width="22" height={i % 2 ? 110 : 80} fill="none" stroke={i === 4 ? sig : ink} strokeWidth={i === 4 ? 2 : 1.2} />
+          ))}
+          <line x1="10" y1="150" x2="290" y2="150" stroke={hair} />
+          <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>NO VERIFIED ANSWER FOUND</text>
+        </svg>
+      );
+    }
+
+    /* ================================================================
+       PROJECT GLOBE — the wireframe sphere is the site's map.
+       One node per case file. Drag to rotate, click a node to open it.
+       Page scroll also turns it, so it reads as part of the page.
+    ================================================================ */
+    function ProjectGlobe({ onOpen }) {
+      const wrapRef = useRef(null);
+      const canvasRef = useRef(null);
+      const nodeEls = useRef([]);
+      const moved = useRef(false);
+      const [hot, setHot] = useState(null);
+
+      useEffect(() => {
+        const canvas = canvasRef.current, wrap = wrapRef.current;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+        camera.position.z = 5.6;
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const R = 1.85;
+        const group = new THREE.Group();
+        const outer = new THREE.LineSegments(
+          new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(R, 1)),
+          new THREE.LineBasicMaterial({ color: 0x181818, transparent: true, opacity: 0.5 })
+        );
+        const inner = new THREE.LineSegments(
+          new THREE.WireframeGeometry(new THREE.OctahedronGeometry(1.05, 0)),
+          new THREE.LineBasicMaterial({ color: 0xFF4F00, transparent: true, opacity: 0.95 })
+        );
+        const pts = new THREE.Points(
+          new THREE.IcosahedronGeometry(R, 1),
+          new THREE.PointsMaterial({ color: 0x181818, size: 0.045 })
+        );
+        const ring = new THREE.LineLoop(
+          new THREE.BufferGeometry().setFromPoints(
+            Array.from({ length: 96 }, (_, i) => {
+              const a = (i / 96) * Math.PI * 2;
+              return new THREE.Vector3(Math.cos(a) * 2.35, Math.sin(a) * 2.35, 0);
+            })
+          ),
+          new THREE.LineBasicMaterial({ color: 0x181818, transparent: true, opacity: 0.25 })
+        );
+        ring.rotation.x = Math.PI / 2.6;
+
+        /* one node per project, spread evenly over the sphere (Fibonacci lattice) */
+        const N = PROJECTS.length, GA = Math.PI * (3 - Math.sqrt(5));
+        const nodes = PROJECTS.map((_, i) => {
+          const y = 1 - (2 * i + 1) / N, r = Math.sqrt(1 - y * y), a = i * GA;
+          return new THREE.Vector3(Math.cos(a) * r * R, y * R, Math.sin(a) * r * R);
+        });
+        const nodePts = new THREE.Points(
+          new THREE.BufferGeometry().setFromPoints(nodes),
+          new THREE.PointsMaterial({ color: 0xFF4F00, size: 0.14 })
+        );
+        group.add(outer, inner, pts, ring, nodePts);
+        scene.add(group);
+
+        /* drag / inertia / pointer response */
+        let dragging = false, px = 0, py = 0, sx = 0, sy = 0;
+        let vx = 0, vy = 0, tx = 0.35, ty = -0.25, mx = 0, my = 0, scrollRot = 0;
+        const onDown = e => { dragging = true; moved.current = false; px = sx = e.clientX; py = sy = e.clientY; wrap.style.cursor = 'grabbing'; };
+        const onMove = e => {
+          const r = wrap.getBoundingClientRect();
+          mx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+          my = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+          if (dragging) {
+            if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 6) moved.current = true;
+            vx += (e.clientX - px) * 0.0032;
+            vy += (e.clientY - py) * 0.0032;
+            px = e.clientX; py = e.clientY;
+          }
+        };
+        const onUp = () => {
+          if (!dragging) return;
+          dragging = false; wrap.style.cursor = 'grab';
+          setTimeout(() => { moved.current = false; }, 0);   /* lets the click handler see the drag first */
+        };
+        const onScroll = () => { scrollRot = window.scrollY * 0.0022; };
+        wrap.addEventListener('pointerdown', onDown);
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        wrap.style.cursor = 'grab';
+        onScroll();
+
+        let W = 1, H = 1;
+        const resize = () => {
+          W = wrap.clientWidth || 1; H = wrap.clientHeight || 1;
+          renderer.setSize(W, H, false);
+          camera.aspect = W / H; camera.updateProjectionMatrix();
+        };
+        resize();
+        const ro = new ResizeObserver(resize); ro.observe(wrap);
+
+        const v = new THREE.Vector3();
+        let raf, t = 0;
+        const loop = () => {
+          if (!reduce) t += 0.008;
+          tx += vx; ty += vy;
+          vx *= 0.94; vy *= 0.94;                       // mechanical damping, not floaty
+          group.rotation.y = tx + mx * 0.22 + t * 0.08 + scrollRot;
+          group.rotation.x = ty + my * 0.18;
+          if (!reduce) inner.rotation.y -= 0.006 + Math.abs(vx) * 0.4;
+          if (!reduce) ring.rotation.z += 0.002;
+
+          /* project each node into screen space and pin its tag to it */
+          group.updateMatrixWorld(true);
+          for (let i = 0; i < nodes.length; i++) {
+            const el = nodeEls.current[i];
+            if (!el) continue;
+            v.copy(nodes[i]).applyMatrix4(group.matrixWorld);
+            const facing = v.z > -0.2;
+            el.dataset.front = v.z > 0.55 ? '1' : '0';
+            v.project(camera);
+            const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
+            el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)';
+            el.style.opacity = facing ? '1' : '0.18';
+            el.style.pointerEvents = facing ? 'auto' : 'none';
+          }
+          renderer.render(scene, camera);
+          raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+
+        return () => {
+          cancelAnimationFrame(raf); ro.disconnect();
+          wrap.removeEventListener('pointerdown', onDown);
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          window.removeEventListener('scroll', onScroll);
+          renderer.dispose();
+        };
+      }, []);
+
+      return (
+        <div ref={wrapRef} className="relative w-full aspect-square select-none" style={{ touchAction: 'pan-y' }}>
+          <canvas ref={canvasRef} className="w-full h-full block" />
+
+          {/* project nodes */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            {PROJECTS.map((p, i) => (
+              <button
+                key={p.id}
+                type="button"
+                ref={el => { nodeEls.current[i] = el; }}
+                onClick={() => { if (!moved.current) onOpen(p); }}
+                onMouseEnter={() => setHot(p.id)} onMouseLeave={() => setHot(null)}
+                onFocus={() => setHot(p.id)} onBlur={() => setHot(null)}
+                aria-label={'Open case file ' + p.no + ': ' + p.title}
+                className={'gnode absolute left-0 top-0 pointer-events-auto font-mono text-[9px] tracking-wider border px-1.5 py-0.5 whitespace-nowrap transition-colors duration-150 ' +
+                  (hot === p.id ? 'bg-signal text-paper border-signal' : 'bg-paper text-ink border-ink hover:bg-signal hover:text-paper hover:border-signal')}
+              >
+                {p.no}<span className="gname"> · {p.title.toUpperCase()}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* drafting-table corner marks */}
+          <div className="absolute top-0 left-0 w-4 h-4 border-t border-l border-ink"></div>
+          <div className="absolute top-0 right-0 w-4 h-4 border-t border-r border-ink"></div>
+          <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-ink"></div>
+          <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-ink"></div>
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 font-mono text-[9px] tracking-[0.25em] text-ink/50 whitespace-nowrap">FIG.01 — DRAG · CLICK A NODE</div>
+        </div>
+      );
+    }
+
+    /* ================================================================
+       TOP BAR — brand / nav / live clock / EDITORIAL ↔ BLUEPRINT toggle
+    ================================================================ */
+    function TopBar({ systemView, onToggle }) {
+      const [time, setTime] = useState('');
+      useEffect(() => {
+        const tick = () => setTime(new Date().toLocaleTimeString('en-GB', { hour12: false, timeZone: 'Asia/Kolkata' }));
+        tick();
+        const id = setInterval(tick, 1000);
+        return () => clearInterval(id);
+      }, []);
+      const d = systemView;
+      const dim = d ? 'text-paper/50' : 'text-ink/50';
+
+      return (
+        <header className={'fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-sm transition-colors duration-300 ' + (d ? 'bg-ink/95 border-signal/40 text-paper' : 'bg-paper/90 border-hair text-ink')}>
+          <div className="relative max-w-[1500px] mx-auto px-5 md:px-8 h-14 flex items-center justify-between gap-4">
+
+            <a href="#top" className="flex items-center gap-3 group">
+              <span className="w-2.5 h-2.5 bg-signal group-hover:rotate-45 transition-transform duration-200"></span>
+              <span className="font-serif font-bold text-lg tracking-tight">Mokshita VP</span>
+              <span className={'hidden sm:inline font-mono text-[10px] tracking-[0.2em] ' + dim}>{d ? 'BLUEPRINT' : 'ARCHIVE N°01'}</span>
+            </a>
+
+            <nav className="hidden md:flex items-center gap-6 font-mono text-[11px] tracking-[0.18em]">
+              {!d && <a href="#works" className="hover:text-signal transition-colors">INDEX</a>}
+              {!d && <a href="#record" className="hover:text-signal transition-colors">RECORD</a>}
+              {!d && <a href="#sheet" className="hover:text-signal transition-colors">SHEET</a>}
+              <a href={SITE.resume} download className="hover:text-signal transition-colors">RESUME</a>
+              {!d && <a href="#contact" className="hover:text-signal transition-colors">CONTACT</a>}
+            </nav>
+
+            <div className="flex items-center gap-4">
+              <div className={'hidden sm:flex flex-col items-end leading-none font-mono text-[10px] ' + dim}>
+                <span className={d ? 'text-paper' : 'text-ink'}>{time} <span className={d ? 'text-paper/40' : 'text-ink/40'}>IST</span></span>
+                <span className="mt-1">HYDERABAD · 17.3850°N 78.4867°E</span>
+              </div>
+
+              <button
+                onClick={() => onToggle(!systemView)}
+                className={'btn-press flex items-center border px-1 py-1 ' + (d ? 'border-paper/60 bg-ink' : 'border-ink bg-paper')}
+                aria-label="Switch between the editorial portfolio and the blueprint view"
+                aria-pressed={systemView}
+              >
+                <span className={'font-mono text-[9px] tracking-[0.15em] px-2 py-1 transition-colors ' + (!systemView ? 'bg-ink text-paper' : 'text-paper/60')}>EDITORIAL</span>
+                <span className={'font-mono text-[9px] tracking-[0.15em] px-2 py-1 transition-colors ' + (systemView ? 'bg-signal text-paper' : 'text-ink/50')}>BLUEPRINT</span>
+              </button>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    /* ================================================================
+       HERO — editorial statement + the project globe
+    ================================================================ */
+    function Hero({ onOpen }) {
+      return (
+        <section id="top" className="relative pt-28 md:pt-32 pb-10 md:pb-16 overflow-hidden">
+          <div className="relative max-w-[1500px] mx-auto px-5 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+            {/* LEFT — editorial statement */}
+            <div className="lg:col-span-7 relative z-10">
+              <div className="font-mono text-[10px] tracking-[0.3em] text-ink/50 mb-6 flex items-center gap-3">
+                <span className="w-8 h-px bg-signal"></span>
+                ISSUE 01 — MACHINE LEARNING &amp; AI · CLASS OF 2028
+              </div>
+
+              <h1 className="font-serif leading-[0.98] tracking-tight" style={{ fontSize: 'clamp(2.6rem, 6.2vw, 5.6rem)' }}>
+                I build software for<br />
+                <em className="text-signal not-italic font-bold">problems that refuse</em><br />
+                to stay <em className="italic font-normal">simple.</em>
+              </h1>
+
+              <p className="mt-7 max-w-xl text-[15px] md:text-base leading-relaxed text-ink/75">
+                Third-year AI &amp; ML student at Symbiosis Institute of Technology, Hyderabad, with hands-on
+                experience in Python, computer vision, RAG and full-stack development. I build end-to-end
+                systems — from an on-device legal RAG assistant to the adaptive engine in a dementia-care
+                platform — and write about how the pieces fit together on freeCodeCamp.
+              </p>
+
+              <div className="mt-7 inline-flex items-center gap-3 border border-ink bg-paper px-4 py-2.5 font-mono text-[11px]">
+                <span className="w-2 h-2 rounded-full bg-signal blink"></span>
+                <span className="font-bold tracking-wide">OPEN TO INTERNSHIPS AND OPPORTUNITIES</span>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a href="#works" className="btn-press inline-flex items-center gap-2 border border-ink bg-ink text-paper px-5 py-3 font-mono text-[11px] tracking-[0.15em]">
+                  VIEW SELECTED WORKS <Icon name="arrow-down" className="w-3.5 h-3.5" />
+                </a>
+                <a href={SITE.resume} download className="btn-press inline-flex items-center gap-2 border border-ink bg-signal text-paper px-5 py-3 font-mono text-[11px] tracking-[0.15em]">
+                  <Icon name="file-text" className="w-3.5 h-3.5" /> RESUME
+                </a>
+                <a href={SITE.github} target="_blank" rel="noreferrer" className="btn-press inline-flex items-center gap-2 border border-ink bg-paper px-5 py-3 font-mono text-[11px] tracking-[0.15em] hover:bg-paper2">
+                  <Icon name="github" className="w-3.5 h-3.5" /> GITHUB
+                </a>
+              </div>
+            </div>
+
+            {/* RIGHT — the globe: a navigable map of the work */}
+            <div className="lg:col-span-5 relative">
+              <div className="relative lg:scale-[1.08] origin-center">
+                {/* orbit arcs radiate out from the globe's centre, behind the headline */}
+                <svg aria-hidden="true" className="absolute pointer-events-none" style={{ left: '50%', top: '50%', width: 0, height: 0, overflow: 'visible' }}>
+                  <circle cx="0" cy="0" r="300" fill="none" stroke="#D8D3C8" strokeWidth="1" />
+                  <circle cx="0" cy="0" r="460" fill="none" stroke="#D8D3C8" strokeWidth="1" strokeDasharray="3 7" />
+                  <circle cx="0" cy="0" r="640" fill="none" stroke="#D8D3C8" strokeWidth="1" />
+                </svg>
+                <ProjectGlobe onOpen={onOpen} />
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ================================================================
+       SELECTED WORKS — interactive index + floating preview loupe
+    ================================================================ */
+    function WorksIndex({ onOpen }) {
+      const [active, setActive] = useState(null);
+      const [fine] = useState(() => window.matchMedia('(pointer: fine)').matches);
+      const previewRef = useRef(null);
+      const lensRef = useRef(null);
+      const target = useRef({ x: 0, y: 0 });
+      const pos = useRef({ x: 0, y: 0 });
+      const lerp = useRef({ x: 0, y: 0 });
+
+      useEffect(() => {
+        let raf;
+        const loop = () => {
+          const p = previewRef.current, l = lensRef.current;
+          pos.current.x += (target.current.x - pos.current.x) * 0.16;
+          pos.current.y += (target.current.y - pos.current.y) * 0.16;
+          lerp.current.x += (target.current.x - lerp.current.x) * 0.3;
+          lerp.current.y += (target.current.y - lerp.current.y) * 0.3;
+          if (p) p.style.transform = `translate(${pos.current.x + 26}px, ${pos.current.y - 110}px) rotate(${(target.current.x - pos.current.x) * 0.02}deg)`;
+          if (l) l.style.transform = `translate(${lerp.current.x - 28}px, ${lerp.current.y - 28}px)`;
+          raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(raf);
+      }, []);
+
+      const onMove = e => { target.current = { x: e.clientX, y: e.clientY }; };
+
+      return (
+        <section id="works" className="relative border-t border-hair">
+          <div className="relative max-w-[1500px] mx-auto px-5 md:px-8 pt-14 md:pt-20">
+            <div className="flex items-end justify-between border-b-2 border-ink pb-4 mb-2">
+              <div>
+                <div className="font-mono text-[10px] tracking-[0.3em] text-ink/50 mb-3">§ 01 — SELECTED WORKS · 2024 → 2026</div>
+                <h2 className="font-serif font-bold tracking-tight" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.6rem)' }}>The Index</h2>
+              </div>
+              <div className="hidden md:block font-mono text-[10px] text-ink/45 text-right leading-relaxed">
+                HOVER — OPTICAL LOUPE<br />CLICK — CASE FILE
+              </div>
+            </div>
+
+            <div className="hidden md:grid grid-cols-12 gap-4 py-2 border-b border-hair font-mono text-[9px] tracking-[0.25em] text-ink/40">
+              <span className="col-span-1">NO.</span><span className="col-span-4">PROJECT</span>
+              <span className="col-span-3">DISCIPLINE</span><span className="col-span-3">STACK</span><span className="col-span-1 text-right">YEAR</span>
+            </div>
+
+            <div onMouseMove={onMove} className="relative">
+              {PROJECTS.map(p => (
+                <button
+                  key={p.id}
+                  onMouseEnter={() => setActive(p)}
+                  onMouseLeave={() => setActive(null)}
+                  onClick={() => { setActive(null); onOpen(p); }}
+                  className="work-row w-full text-left grid grid-cols-12 gap-2 md:gap-4 items-center py-5 md:py-6 border-b border-hair group"
+                >
+                  <span className="col-span-2 md:col-span-1 font-mono text-xs text-ink/40">{p.no}</span>
+                  <span className="col-span-10 md:col-span-4">
+                    <span className="work-title font-serif font-bold text-xl md:text-3xl tracking-tight block">{p.title}</span>
+                    <span className="md:hidden font-mono text-[10px] text-ink/50">{p.type} · {p.year}</span>
+                  </span>
+                  <span className="hidden md:block col-span-3 font-mono text-[11px] text-ink/60">{p.type}</span>
+                  <span className="hidden md:flex col-span-3 gap-1.5 flex-wrap">
+                    {p.stack.slice(0, 3).map(s => (
+                      <span key={s} className="font-mono text-[9px] border border-hair px-1.5 py-0.5 text-ink/60 group-hover:border-signal group-hover:text-signal transition-colors">{s}</span>
+                    ))}
+                  </span>
+                  <span className="hidden md:block col-span-1 text-right font-mono text-xs text-ink/50">{p.year}</span>
+                </button>
+              ))}
+
+              {fine && (
+                <div ref={lensRef} className="lens fixed top-0 left-0 z-40 pointer-events-none w-14 h-14 rounded-full border border-signal"
+                  style={{ opacity: active ? 1 : 0 }}>
+                  <span className="absolute left-1/2 top-0 bottom-0 w-px bg-signal/40"></span>
+                  <span className="absolute top-1/2 left-0 right-0 h-px bg-signal/40"></span>
+                </div>
+              )}
+
+              {fine && (
+                <div ref={previewRef} className="fixed top-0 left-0 z-40 pointer-events-none w-[300px] transition-opacity duration-150"
+                  style={{ opacity: active ? 1 : 0 }}>
+                  {active && (
+                    <div className="border border-ink bg-paper shadow-[8px_8px_0_rgba(24,24,24,0.9)]">
+                      <div className="flex items-center justify-between border-b border-ink px-3 py-1.5 font-mono text-[9px] tracking-[0.2em]">
+                        <span>PLATE {active.no} — {active.title.toUpperCase()}</span>
+                        <span className="text-signal">×2.0</span>
+                      </div>
+                      <div className="h-[190px] overflow-hidden relative">
+                        <PreviewArt art={active.art} />
+                        <div className="absolute top-0 left-0 w-full h-[2px] bg-signal/70 scanline"></div>
+                      </div>
+                      <div className="grid grid-cols-2 border-t border-ink">
+                        {active.metrics.slice(0, 2).map(([k, v]) => (
+                          <div key={k} className="px-3 py-2 border-r border-ink/20 last:border-0">
+                            <div className="font-mono text-[8px] text-ink/45 tracking-widest">{k}</div>
+                            <div className="font-mono text-[10px] font-bold mt-0.5">{v}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="h-14 md:h-20"></div>
+        </section>
+      );
+    }
+
+    /* ================================================================
+       THE RECORD — education and roles, set as a ledger with dotted leaders
+    ================================================================ */
+    function LedgerRows({ rows }) {
+      return (
+        <ul>
+          {rows.map(([k, v]) => (
+            <li key={k} className="flex items-end gap-3 py-3">
+              <span className="font-serif font-bold text-lg md:text-2xl tracking-tight shrink-0">{k}</span>
+              <span className="flex-1 border-b border-dotted border-ink/35 mb-1.5 min-w-[1.5rem]" aria-hidden="true"></span>
+              <span className="font-mono text-[11px] text-ink/70 text-right max-w-[55%]">{v}</span>
+            </li>
+          ))}
+        </ul>
+      );
+    }
+
+    function Record() {
+      return (
+        <section id="record" className="relative border-t border-hair py-14 md:py-20">
+          <div className="relative max-w-[1500px] mx-auto px-5 md:px-8">
+            <div className="font-mono text-[10px] tracking-[0.3em] text-ink/50 mb-3">§ 02 — THE RECORD</div>
+            <h2 className="font-serif font-bold tracking-tight mb-10" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.6rem)' }}>Education &amp; Roles</h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-10">
+              <div>
+                <div className="font-mono text-[9px] tracking-[0.3em] text-signal border-b-2 border-ink pb-2">EDUCATION</div>
+                <LedgerRows rows={EDUCATION} />
+              </div>
+              <div>
+                <div className="font-mono text-[9px] tracking-[0.3em] text-signal border-b-2 border-ink pb-2">LEADERSHIP &amp; EXPERIENCE</div>
+                <LedgerRows rows={ROLES} />
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ================================================================
+       CASE DRAWER — slide-over case study (lives at App level so the
+       index and the globe can both open it)
+    ================================================================ */
+    function CaseDrawer({ project, onClose, onSelect }) {
+      const open = !!project;
+      const asideRef = useRef(null), bodyRef = useRef(null), closeRef = useRef(null), last = useRef(null);
+      if (project) last.current = project;            /* keep content on screen while it slides out */
+      const p = project || last.current;
+
+      useEffect(() => {
+        if (!open) return;
+        const onKey = e => e.key === 'Escape' && onClose();
+        window.addEventListener('keydown', onKey);
+        document.body.style.overflow = 'hidden';
+        return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+      }, [open, onClose]);
+
+      useEffect(() => {
+        const el = asideRef.current;
+        if (!el) return;
+        if (open) { el.removeAttribute('inert'); closeRef.current && closeRef.current.focus(); }
+        else el.setAttribute('inert', '');
+      }, [open]);
+
+      useEffect(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, [project && project.id]);
+
+      const idx = p ? PROJECTS.findIndex(x => x.id === p.id) : 0;
+      const prev = PROJECTS[(idx + PROJECTS.length - 1) % PROJECTS.length];
+      const next = PROJECTS[(idx + 1) % PROJECTS.length];
+      const L = (p && p.links) || {};
+      const actions = [['repo', 'CODE', 'github'], ['demo', 'LIVE DEMO', 'external-link'], ['writeup', 'WRITE-UP', 'file-text']].filter(([k]) => L[k]);
+
+      return (
+        <>
+          <div
+            onClick={onClose}
+            className={`fixed inset-0 z-[60] bg-ink/25 backdrop-blur-[1px] transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          ></div>
+          <aside
+            ref={asideRef}
+            role="dialog" aria-modal="true" aria-label={p ? 'Case file: ' + p.title : 'Case file'}
+            className={`drawer fixed top-0 right-0 bottom-0 z-[61] w-full max-w-full sm:w-[560px] bg-paper border-l-2 border-ink flex flex-col ${open ? 'translate-x-0' : 'translate-x-full'}`}
+          >
+            {p && (
+              <>
+                <div className="flex items-center justify-between border-b-2 border-ink px-6 py-4">
+                  <span className="font-mono text-[10px] tracking-[0.3em] text-ink/50">CASE FILE {p.no} / {String(PROJECTS.length).padStart(2, '0')}</span>
+                  <button ref={closeRef} onClick={onClose} className="btn-press border border-ink bg-paper w-9 h-9 flex items-center justify-center" aria-label="Close">
+                    <Icon name="x" className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div ref={bodyRef} className="flex-1 overflow-y-auto px-6 py-6">
+                  <h3 className="font-serif font-bold tracking-tight text-4xl">{p.title}</h3>
+                  <div className="font-mono text-[11px] text-signal mt-2 tracking-widest">{p.type.toUpperCase()} · {p.year}</div>
+
+                  <div className="mt-6 border border-ink h-[220px] overflow-hidden">
+                    <PreviewArt art={p.art} />
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    {actions.length > 0 ? actions.map(([k, label, icon]) => (
+                      <a key={k} href={L[k]} target="_blank" rel="noreferrer" className="btn-press inline-flex items-center gap-2 border border-ink bg-ink text-paper px-4 py-2.5 font-mono text-[10px] tracking-[0.15em]">
+                        <Icon name={icon} className="w-3.5 h-3.5" /> {label}
+                      </a>
+                    )) : (
+                      <a href={SITE.github} target="_blank" rel="noreferrer" className="btn-press inline-flex items-center gap-2 border border-ink bg-paper px-4 py-2.5 font-mono text-[10px] tracking-[0.15em]">
+                        <Icon name="github" className="w-3.5 h-3.5" /> MORE ON GITHUB
+                      </a>
+                    )}
+                  </div>
+
+                  <div className="mt-6">
+                    <div className="font-mono text-[9px] tracking-[0.3em] text-ink/45 mb-2">▍BRIEF</div>
+                    <p className="text-[15px] leading-relaxed text-ink/80">{p.note}</p>
+                  </div>
+
+                  <div className="mt-6">
+                    <div className="font-mono text-[9px] tracking-[0.3em] text-ink/45 mb-3">▍MY ROLE</div>
+                    <p className="text-[15px] leading-relaxed text-ink/80">{p.role}</p>
+                  </div>
+
+                  <div className="mt-6 grid grid-cols-2 gap-px bg-hair border border-hair">
+                    {p.metrics.map(([k, v]) => (
+                      <div key={k} className="bg-paper px-4 py-3">
+                        <div className="font-mono text-[8px] tracking-[0.25em] text-ink/45">{k}</div>
+                        <div className="font-mono text-[11px] font-bold mt-1">{v}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-6">
+                    <div className="font-mono text-[9px] tracking-[0.3em] text-ink/45 mb-3">▍STACK</div>
+                    <div className="flex flex-wrap gap-2">
+                      {p.stack.map(s => (
+                        <span key={s} className="font-mono text-[10px] border border-ink px-2.5 py-1 hover:bg-ink hover:text-paper transition-colors">{s}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <blockquote className="mt-8 border-l-2 border-signal pl-4 font-serif italic text-xl leading-snug text-ink/85">
+                    “{p.impact}”
+                  </blockquote>
+
+                  <div className="mt-8 pt-5 border-t border-hair grid grid-cols-2 gap-3 font-mono text-[10px] tracking-wider">
+                    <button onClick={() => onSelect(prev)} className="text-left hover:text-signal transition-colors">
+                      <span className="block text-ink/40 text-[9px] tracking-[0.25em]">← PREV</span>
+                      <span className="font-bold">{prev.no} {prev.title}</span>
+                    </button>
+                    <button onClick={() => onSelect(next)} className="text-right hover:text-signal transition-colors">
+                      <span className="block text-ink/40 text-[9px] tracking-[0.25em]">NEXT →</span>
+                      <span className="font-bold">{next.no} {next.title}</span>
+                    </button>
+                  </div>
+
+                  <div className="h-6"></div>
+                </div>
+              </>
+            )}
+          </aside>
+        </>
+      );
+    }
+
+    /* ================================================================
+       CONTACT SHEET — draggable filmstrip: writing, honours, skills
+    ================================================================ */
+    function ContactSheet() {
+      const stripRef = useRef(null);
+      const drag = useRef({ on: false, x: 0, sl: 0, moved: false });
+
+      const onDown = e => {
+        const el = stripRef.current;
+        drag.current = { on: true, x: e.clientX, sl: el.scrollLeft, moved: false };
+        el.classList.add('dragging');
+      };
+      const onMove = e => {
+        if (!drag.current.on) return;
+        const dx = e.clientX - drag.current.x;
+        if (Math.abs(dx) > 4) drag.current.moved = true;
+        stripRef.current.scrollLeft = drag.current.sl - dx;
+      };
+      const onUp = () => { drag.current.on = false; stripRef.current.classList.remove('dragging'); };
+
+      return (
+        <section id="sheet" className="relative border-t border-hair py-14 md:py-20 overflow-hidden">
+          <div className="relative max-w-[1500px] mx-auto px-5 md:px-8">
+            <div className="flex items-end justify-between mb-8">
+              <div>
+                <div className="font-mono text-[10px] tracking-[0.3em] text-ink/50 mb-3">§ 03 — WRITING · HONOURS · SKILLS</div>
+                <h2 className="font-serif font-bold tracking-tight" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.6rem)' }}>The Contact Sheet</h2>
+              </div>
+              <div className="hidden md:flex items-center gap-2 font-mono text-[10px] text-ink/45">
+                <Icon name="move-horizontal" className="w-4 h-4" /> DRAG THE FILM
+              </div>
+            </div>
+          </div>
+
+          <div
+            ref={stripRef}
+            onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}
+            className="filmstrip flex gap-4 overflow-x-auto px-5 md:px-8 pb-2 select-none"
+            style={{ borderTop: '2px dashed #D8D3C8', borderBottom: '2px dashed #D8D3C8', paddingTop: '14px', paddingBottom: '14px' }}
+          >
+            {SHEET.map((item, i) => {
+              const Tag = item.href ? 'a' : 'div';
+              const extra = item.href
+                ? { href: item.href, target: '_blank', rel: 'noreferrer', draggable: false, onClick: e => { if (drag.current.moved) e.preventDefault(); } }
+                : {};
+              return (
+                <Tag key={i} {...extra} className="frame-card shrink-0 w-[240px] md:w-[270px] border border-ink bg-paper flex flex-col">
+                  <div className="flex items-center justify-between border-b border-hair px-3 py-2 font-mono text-[8px] tracking-[0.25em] text-ink/45">
+                    <span>FR {String(i + 1).padStart(2, '0')}</span><span className="text-signal">{item.tag}</span>
+                  </div>
+                  <div className="px-4 py-6 flex-1">
+                    <div className="mb-4"><Icon name={item.icon} className="w-7 h-7 text-ink" /></div>
+                    <div className="font-serif font-bold text-xl leading-tight">{item.title}</div>
+                    <div className="font-mono text-[10px] text-ink/55 mt-2 leading-relaxed">{item.meta}</div>
+                  </div>
+                  <div className="border-t border-hair px-3 py-2 flex justify-between font-mono text-[8px] text-ink/35 tracking-widest">
+                    <span>35MM</span><span>ISO 400</span><span>◼◼◼</span>
+                  </div>
+                </Tag>
+              );
+            })}
+            <div className="shrink-0 w-10"></div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ================================================================
+       FOOTER — oversized type + copy-email stamp
+    ================================================================ */
+    function Footer() {
+      const [copied, setCopied] = useState(false);
+      const copy = async () => {
+        try { await navigator.clipboard.writeText(SITE.email); }
+        catch (e) {
+          const t = document.createElement('textarea');
+          t.value = SITE.email; document.body.appendChild(t); t.select();
+          document.execCommand('copy'); t.remove();
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2200);
+      };
+
+      return (
+        <footer id="contact" className="relative border-t-2 border-ink mt-4">
+          <div className="relative max-w-[1500px] mx-auto px-5 md:px-8 pt-14 pb-8">
+
+            <div className="font-mono text-[10px] tracking-[0.3em] text-ink/50 mb-6">§ 04 — TRANSMISSION</div>
+
+            <h2 className="font-serif font-black tracking-tight leading-[0.9] select-none" style={{ fontSize: 'clamp(3rem, 11vw, 10rem)' }}>
+              LET&rsquo;S BUILD<br />
+              <span className="text-transparent" style={{ WebkitTextStroke: '1.5px #181818' }}>PECULIAR</span> THINGS
+            </h2>
+
+            <div className="mt-10 flex flex-col md:flex-row md:items-center gap-5">
+              <button onClick={copy} className="btn-press relative inline-flex items-center gap-3 border-2 border-ink bg-ink text-paper px-6 py-4 font-mono text-[12px] tracking-[0.15em] overflow-visible">
+                <Icon name={copied ? 'check' : 'copy'} className="w-4 h-4" />
+                {copied ? 'COPIED TO CLIPBOARD' : 'COPY EMAIL ADDRESS'}
+                {copied && (
+                  <span className="stamp absolute -top-8 -right-6 border-2 border-signal text-signal font-mono text-[10px] tracking-[0.2em] px-3 py-1 bg-paper"
+                    style={{ transform: 'rotate(-8deg) scale(1)', opacity: 1 }}>
+                    RECEIVED ✓
+                  </span>
+                )}
+              </button>
+              <a href={SITE.resume} download className="btn-press inline-flex items-center gap-3 border-2 border-ink bg-signal text-paper px-6 py-4 font-mono text-[12px] tracking-[0.15em]">
+                <Icon name="file-text" className="w-4 h-4" /> DOWNLOAD RESUME
+              </a>
+              <span className="font-mono text-[11px] text-ink/50">{SITE.email}</span>
+              <div className="md:ml-auto flex gap-3">
+                {[
+                  ['github', SITE.github, 'GitHub'],
+                  ['linkedin', SITE.linkedin, 'LinkedIn'],
+                  ['pen-line', SITE.fcc, 'freeCodeCamp'],
+                  ['newspaper', SITE.medium, 'Medium'],
+                  ['mail', 'mailto:' + SITE.email, 'Email']
+                ].map(([icon, href, label]) => (
+                  <a key={icon} href={href} target="_blank" rel="noreferrer" className="btn-press border border-ink bg-paper w-11 h-11 flex items-center justify-center" aria-label={label} title={label}>
+                    <Icon name={icon} className="w-4 h-4" />
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-14 pt-5 border-t border-hair flex flex-col md:flex-row justify-between gap-3 font-mono text-[9px] tracking-[0.2em] text-ink/40">
+
+            </div>
+          </div>
+        </footer>
+      );
+    }
+
+    /* ================================================================
+       BLUEPRINT VIEW — a different page, not a skin. Dark spec sheet:
+       every project drawn as its pipeline, then the stack and numbers.
+    ================================================================ */
+    function SystemSheet() {
+      const grid = {
+        backgroundImage: 'linear-gradient(rgba(244,241,234,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(244,241,234,.05) 1px, transparent 1px)',
+        backgroundSize: '72px 72px'
+      };
+      const spec = [
+        ['ROLE', 'Machine Learning & AI Enthusiast · Published Technical Author'],
+        ['EDUCATION', 'B.Tech AI & ML · Symbiosis Institute of Technology, Hyderabad · 2024  -2028'],
+        ['LEADERSHIP', 'Vice President, Placement & Training Cell · Chair, ACM Student Chapter · Content Developer, Innovatorsinc'],
+        ['STATUS', 'Open to opportunities']
+      ];
+      const links = [
+        ['EMAIL', SITE.email, 'mailto:' + SITE.email],
+        ['RESUME', 'resume.pdf', SITE.resume],
+        ['GITHUB', 'github.com/Mokshitavp1', SITE.github],
+        ['LINKEDIN', 'linkedin.com/in/mokshita-v-p-479296347', SITE.linkedin],
+        ['FREECODECAMP', 'freecodecamp.org/news/author/vpmokshita', SITE.fcc],
+        ['MEDIUM', 'medium.com/@mokshitavp', SITE.medium]
+      ];
+
+      return (
+        <main id="top" className="relative min-h-screen font-mono text-paper pt-24 pb-24" style={grid}>
+          <div className="max-w-[1100px] mx-auto px-5 md:px-8">
+            <div className="text-[10px] tracking-[0.3em] text-signal mb-4">BLUEPRINT — HOW EVERYTHING IS BUILT</div>
+            <h1 className="font-serif font-bold tracking-tight leading-[0.95]" style={{ fontSize: 'clamp(2.4rem, 6vw, 4.8rem)' }}>Mokshita V P</h1>
+
+            <dl className="mt-8 border-t border-paper/30">
+              {spec.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-12 gap-3 border-b border-paper/15 py-3 text-[11px] leading-relaxed">
+                  <dt className="col-span-12 sm:col-span-3 text-paper/45 tracking-[0.2em]">{k}</dt>
+                  <dd className="col-span-12 sm:col-span-9">{v}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {PROJECTS.map(p => (
+              <section key={p.id} className="mt-16 border-t-2 border-paper pt-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-serif font-bold text-3xl md:text-4xl tracking-tight">
+                    <span className="text-signal font-mono text-sm mr-3">{p.no}</span>{p.title}
+                  </h2>
+                  <span className="text-[10px] tracking-[0.2em] text-paper/50">{p.type.toUpperCase()} · {p.year}</span>
+                </div>
+
+                {p.pipeline.map(lane => (
+                  <div key={lane.label} className="mt-6">
+                    <div className="text-[9px] tracking-[0.3em] text-paper/45 mb-2">{lane.label}</div>
+                    <div className="flex flex-wrap items-center gap-y-2">
+                      {lane.steps.map((s, i) => (
+                        <React.Fragment key={i}>
+                          {i > 0 && <span className="px-2 text-signal">→</span>}
+                          <span className={'border px-3 py-2 text-[10px] leading-snug ' + (i === lane.steps.length - 1 ? 'border-signal text-signal' : 'border-paper/40')}>{s}</span>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+
+                <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-[11px]">
+                  <div>
+                    <div className="text-[9px] tracking-[0.3em] text-paper/45 mb-2">STACK</div>
+                    <p className="leading-relaxed">{p.stack.join(' · ')}</p>
+                  </div>
+                  <div>
+                    <div className="text-[9px] tracking-[0.3em] text-paper/45 mb-2">NUMBERS</div>
+                    {p.metrics.map(([k, v]) => (
+                      <div key={k} className="flex gap-3 py-0.5"><span className="text-paper/45 w-28 shrink-0">{k}</span><span>{v}</span></div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            ))}
+
+            <section className="mt-16 border-t-2 border-paper pt-6">
+              <h2 className="font-serif font-bold text-3xl md:text-4xl tracking-tight">Toolchain</h2>
+              <dl className="mt-5">
+                {SKILLS.map(([k, v]) => (
+                  <div key={k} className="grid grid-cols-12 gap-3 border-b border-paper/15 py-3 text-[11px] leading-relaxed">
+                    <dt className="col-span-12 sm:col-span-3 text-paper/45 tracking-[0.2em]">{k.toUpperCase()}</dt>
+                    <dd className="col-span-12 sm:col-span-9">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            <section className="mt-16 border-t-2 border-paper pt-6">
+              <h2 className="font-serif font-bold text-3xl md:text-4xl tracking-tight">Contact</h2>
+              <dl className="mt-5">
+                {links.map(([k, label, href]) => (
+                  <div key={k} className="grid grid-cols-12 gap-3 border-b border-paper/15 py-3 text-[11px]">
+                    <dt className="col-span-12 sm:col-span-3 text-paper/45 tracking-[0.2em]">{k}</dt>
+                    <dd className="col-span-12 sm:col-span-9"><a href={href} className="hover:text-signal transition-colors underline decoration-paper/30 underline-offset-4">{label}</a></dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </div>
+        </main>
+      );
+    }
+
+    /* ================================================================
+       APP
+    ================================================================ */
+    function App() {
+      const [systemView, setSystemView] = useState(false);
+      const [drawer, setDrawer] = useState(null);
+      const close = useCallback(() => setDrawer(null), []);
+      const toggle = useCallback(v => { setDrawer(null); setSystemView(v); window.scrollTo(0, 0); }, []);
+
+      useEffect(() => { document.body.classList.toggle('system', systemView); }, [systemView]);
+
+      /* entrance + marquee motion for the editorial view (skipped for reduced-motion users) */
+      useEffect(() => {
+        if (systemView || !window.gsap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const ctx = gsap.context(() => {
+          gsap.to('#marquee', { xPercent: -50, ease: 'none', duration: 40, repeat: -1 });
+          gsap.from('h1', { y: 40, opacity: 0, duration: 0.9, ease: 'power4.out', delay: 0.1, clearProps: 'transform,opacity' });
+          gsap.from('.work-row', { y: 18, opacity: 0, stagger: 0.05, duration: 0.5, ease: 'power3.out', delay: 0.3, clearProps: 'transform,opacity' });
+        });
+        return () => ctx.revert();
+      }, [systemView]);
+
+      return (
+        <div className={'min-h-screen font-serif ' + (systemView ? 'bg-ink text-paper' : 'bg-paper text-ink')}>
+          <TopBar systemView={systemView} onToggle={toggle} />
+
+          {systemView ? (
+            <SystemSheet />
+          ) : (
+            <>
+              <main>
+                <Hero onOpen={setDrawer} />
+
+                <div className="border-y border-hair overflow-hidden py-2 bg-paper2" aria-hidden="true">
+                  <div className="whitespace-nowrap font-mono text-[10px] tracking-[0.3em] text-ink/45" id="marquee">
+                    {Array(6).fill(' MACHINE LEARNING · COMPUTER VISION · RAG · FULL-STACK · TECHNICAL WRITING · ').join('')}
+                  </div>
+                </div>
+
+                <WorksIndex onOpen={setDrawer} />
+                <Record />
+                <ContactSheet />
+              </main>
+
+              <Footer />
+              <CaseDrawer project={drawer} onClose={close} onSelect={setDrawer} />
+            </>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+
+</html>
