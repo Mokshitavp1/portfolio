@@ -398,6 +398,49 @@
     const SmM = REDUCE ? () => null : props => <animateMotion {...props} />;
 
     /* ================================================================
+       LIVE GITHUB STATS — stars and forks for the Fashion Assistant repo come from GitHub's public
+       API (no key, CORS-enabled). The typed numbers are only the fallback if the request fails or is
+       rate-limited (60/hour per visitor IP); a good response is cached for 10 minutes per tab.
+    ================================================================ */
+    const GH_REPO = 'Mokshitavp1/fashion_assistant';
+    const GH = { stars: 14, forks: 4, live: false, subs: new Set() };
+    function ghApply(stars, forks) {
+      if (!Number.isFinite(stars) || !Number.isFinite(forks)) return;
+      GH.stars = stars; GH.forks = forks; GH.live = true;
+      GH.subs.forEach(f => f());
+    }
+    (function loadGH() {
+      try {
+        const c = JSON.parse(sessionStorage.getItem('gh-fashion') || 'null');
+        if (c && Date.now() - c.t < 600000) { ghApply(c.stars, c.forks); return; }
+      } catch (e) { }
+      fetch('https://api.github.com/repos/' + GH_REPO, { headers: { Accept: 'application/vnd.github+json' } })
+        .then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(d => {
+          ghApply(d.stargazers_count, d.forks_count);
+          try { sessionStorage.setItem('gh-fashion', JSON.stringify({ t: Date.now(), stars: d.stargazers_count, forks: d.forks_count })); } catch (e) { }
+        })
+        .catch(() => { });
+    })();
+
+    /* A metric value; the GITHUB metric on Fashion Assistant renders live, with a small dot once it is. */
+    function MetricValue({ p, k, v }) {
+      const [, bump] = useState(0);
+      useEffect(() => {
+        const f = () => bump(n => n + 1);
+        GH.subs.add(f);
+        return () => GH.subs.delete(f);
+      }, []);
+      if (!(p && p.id === 'fashion' && k === 'GITHUB')) return v;
+      return (
+        <>
+          {GH.stars} ★ · {GH.forks} {GH.forks === 1 ? 'fork' : 'forks'}
+          {GH.live && <span className="inline-block w-1.5 h-1.5 rounded-full bg-signal ml-1.5 align-middle" title="Live from the GitHub API"></span>}
+        </>
+      );
+    }
+
+    /* ================================================================
        DATA — selected works
        links.repo / links.demo / links.writeup: paste URLs and the
        buttons appear in each case file automatically.
@@ -439,7 +482,7 @@
         metrics: [['GITHUB', '14 ★ · 4 forks'], ['LOAD TEST', '100% @ 8 concurrent'], ['P99 LATENCY', '2.1 s'], ['DEPLOY', 'Render · Docker']],
         note: 'Clothing and pose analysis runs through a real-world data-preprocessing and feature-extraction pipeline, and a feedback loop evaluates recommendations against user feedback so suggestions improve over time. Documented in a public technical walkthrough. Load-tested honestly: the first run hit 87.5% success at concurrency 8 — five HTTP 503s from a 0.2 s semaphore timeout on four image-job slots. Raising it to 10 s gave 100% success, with p99 moving from 1.1 s to 2.1 s. Both runs are documented in the repo README.',
         art: 'grid',
-        links: { repo: '', demo: '', writeup: '' },
+        links: { repo: 'https://github.com/' + GH_REPO, demo: '', writeup: '' },
         pipeline: [
           { label: 'VISION + LEARNING LOOP', steps: ['IMAGE', 'YOLOv8 · CLOTHING + POSE', 'FEATURE EXTRACTION', 'OUTFIT RECOMMENDATION', 'USER FEEDBACK', 'LOOPS BACK · BETTER SUGGESTIONS'] },
           { label: 'FULL-STACK · CONTAINERISED WITH DOCKER', steps: ['REACT UI', 'FASTAPI', 'CELERY + REDIS JOBS', 'ISOLATED PER-ACCOUNT DATA'] }
@@ -1118,7 +1161,7 @@
                         {active.metrics.slice(0, 2).map(([k, v]) => (
                           <div key={k} className="px-3 py-2 border-r border-ink/20 last:border-0">
                             <div className="font-mono text-[8px] text-ink/45 tracking-widest">{k}</div>
-                            <div className="font-mono text-[10px] font-bold mt-0.5">{v}</div>
+                            <div className="font-mono text-[10px] font-bold mt-0.5"><MetricValue p={active} k={k} v={v} /></div>
                           </div>
                         ))}
                       </div>
@@ -1259,7 +1302,7 @@
                     {p.metrics.map(([k, v]) => (
                       <div key={k} className="bg-paper px-4 py-3">
                         <div className="font-mono text-[8px] tracking-[0.25em] text-ink/45">{k}</div>
-                        <div className="font-mono text-[11px] font-bold mt-1">{v}</div>
+                        <div className="font-mono text-[11px] font-bold mt-1"><MetricValue p={p} k={k} v={v} /></div>
                       </div>
                     ))}
                   </div>
@@ -1530,7 +1573,7 @@
                   <div>
                     <div className="text-[9px] tracking-[0.3em] text-paper/45 mb-2">NUMBERS</div>
                     {p.metrics.map(([k, v]) => (
-                      <div key={k} className="flex gap-3 py-0.5"><span className="text-paper/45 w-28 shrink-0">{k}</span><span>{v}</span></div>
+                      <div key={k} className="flex gap-3 py-0.5"><span className="text-paper/45 w-28 shrink-0">{k}</span><span><MetricValue p={p} k={k} v={v} /></span></div>
                     ))}
                   </div>
                 </div>
@@ -1568,6 +1611,87 @@
     /* ================================================================
        APP
     ================================================================ */
+    /* ================================================================
+       COMMAND PALETTE — Ctrl/Cmd+K. Jump to a case file, open the resume, copy the email,
+       flip views, or follow a link. Type to filter; arrows and Enter to pick; Esc to close.
+    ================================================================ */
+    function Palette({ open, items, onClose }) {
+      const [q, setQ] = useState('');
+      const [sel, setSel] = useState(0);
+      const inputRef = useRef(null), prev = useRef(null);
+
+      useEffect(() => {
+        if (!open) return;
+        prev.current = document.activeElement;
+        setQ(''); setSel(0);
+        const was = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const id = setTimeout(() => inputRef.current && inputRef.current.focus(), 0);
+        return () => { clearTimeout(id); document.body.style.overflow = was; };
+      }, [open]);
+
+      const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+      const list = items.filter(it => { const hay = (it.label + ' ' + it.kw + ' ' + it.group).toLowerCase(); return terms.every(t => hay.includes(t)); });
+      const cur = Math.min(sel, Math.max(list.length - 1, 0));
+
+      useEffect(() => {
+        const el = document.getElementById('pal-opt-' + cur);
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+      }, [cur, open, q]);
+
+      if (!open) return null;
+
+      const pick = it => { if (!it) return; onClose(false); it.run(); };
+      const onKey = e => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(true); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); setSel(list.length ? (cur + 1) % list.length : 0); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(list.length ? (cur + list.length - 1) % list.length : 0); }
+        else if (e.key === 'Enter') { e.preventDefault(); pick(list[cur]); }
+        else if (e.key === 'Tab') e.preventDefault();
+      };
+
+      return (
+        <div className="fixed inset-0 z-[100] flex items-start justify-center px-4" style={{ paddingTop: '14vh' }}
+          onMouseDown={e => { if (e.target === e.currentTarget) onClose(true); }}>
+          <div className="absolute inset-0 bg-ink/30 pointer-events-none" style={{ backdropFilter: 'blur(1px)' }}></div>
+          <div role="dialog" aria-modal="true" aria-label="Command palette" onKeyDown={onKey}
+            className="relative w-full max-w-[560px] border-2 border-ink bg-paper text-ink font-mono shadow-[8px_8px_0_rgba(24,24,24,0.9)]">
+            <div className="flex items-center gap-3 border-b-2 border-ink px-4 py-3">
+              <span className="text-signal text-sm" aria-hidden="true">›</span>
+              <input
+                ref={inputRef} value={q} onChange={e => { setQ(e.target.value); setSel(0); }}
+                placeholder="Jump to a project, open the resume, copy email…"
+                className="flex-1 bg-transparent text-[13px] placeholder:text-ink/35" style={{ outline: 'none' }}
+                role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list"
+                aria-activedescendant={list.length ? 'pal-opt-' + cur : undefined}
+                aria-label="Search commands" autoComplete="off" spellCheck="false"
+              />
+              <span className="text-[9px] tracking-[0.2em] text-ink/40">ESC</span>
+            </div>
+            <ul id="pal-list" role="listbox" className="max-h-[52vh] overflow-y-auto py-1">
+              {list.length === 0 && <li className="px-4 py-6 text-[11px] text-ink/50">No match.</li>}
+              {list.map((it, i) => (
+                <React.Fragment key={it.group + it.label}>
+                  {(i === 0 || list[i - 1].group !== it.group) && (
+                    <li role="presentation" className="px-4 pt-3 pb-1 text-[9px] tracking-[0.3em] text-ink/40">{it.group}</li>
+                  )}
+                  <li id={'pal-opt-' + i} role="option" aria-selected={i === cur}
+                    onMouseMove={() => setSel(i)} onClick={() => pick(it)}
+                    className={'flex items-center justify-between gap-4 px-4 py-2.5 cursor-pointer text-[12px] ' + (i === cur ? 'bg-ink text-paper' : '')}>
+                    <span className="truncate">{it.label}</span>
+                    <span className={'truncate text-[10px] tracking-wider ' + (i === cur ? 'text-signal' : 'text-ink/45')}>{it.hint}</span>
+                  </li>
+                </React.Fragment>
+              ))}
+            </ul>
+            <div className="flex gap-5 border-t border-hair px-4 py-2 text-[9px] tracking-[0.2em] text-ink/40">
+              <span>↑↓ MOVE</span><span>↵ SELECT</span><span>ESC CLOSE</span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     /* A scan line sweeps left to right and "develops" the destination view behind it.
        When the sweep has covered the page the real view is swapped underneath, then the sheet fades away. */
     function ScanOverlay({ to, onCover, onDone }) {
@@ -1610,16 +1734,65 @@
       const [drawer, setDrawer] = useState(null);
       const [scan, setScan] = useState(null);                 /* 'dark' | 'light' while the toggle transition runs */
       const busy = useRef(false);
+      const pend = useRef(null);                          /* a case file to open once a view switch finishes */
+      const [pal, setPal] = useState(false);
+      const prevFocus = useRef(null);
+      const [toast, setToast] = useState('');
       const close = useCallback(() => setDrawer(null), []);
       const toggle = useCallback(v => {
         if (busy.current) return;
         setDrawer(null);
-        if (REDUCE) { setSystemView(v); window.scrollTo(0, 0); return; }
+        if (REDUCE) { setSystemView(v); window.scrollTo(0, 0); if (pend.current) { setDrawer(pend.current); pend.current = null; } return; }
         busy.current = true;
         setScan(v ? 'dark' : 'light');
       }, []);
       const cover = () => { setSystemView(scan === 'dark'); window.scrollTo(0, 0); };
-      const done = () => { busy.current = false; setScan(null); };
+      const done = () => {
+        busy.current = false; setScan(null);
+        if (pend.current) { setDrawer(pend.current); pend.current = null; }
+      };
+
+      /* palette: hotkey, actions */
+      useEffect(() => {
+        const onKey = e => {
+          if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            prevFocus.current = document.activeElement;
+            setPal(o => !o);
+          }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, []);
+
+      const flash = m => { setToast(m); setTimeout(() => setToast(''), 2000); };
+      const copyEmail = async () => {
+        try { await navigator.clipboard.writeText(SITE.email); }
+        catch (e) {
+          const t = document.createElement('textarea');
+          t.value = SITE.email; document.body.appendChild(t); t.select();
+          document.execCommand('copy'); t.remove();
+        }
+        flash('EMAIL COPIED');
+      };
+      const downloadResume = () => {
+        const a = document.createElement('a');
+        a.href = SITE.resume; a.download = ''; document.body.appendChild(a); a.click(); a.remove();
+      };
+      const openProject = p => {
+        if (systemView) { pend.current = p; toggle(false); } else setDrawer(p);
+      };
+      const ext = url => () => window.open(url, '_blank', 'noopener');
+      const palItems = [
+        ...PROJECTS.map(p => ({ group: 'WORKS', label: p.no + '  ' + p.title, hint: p.type.toUpperCase(), kw: p.stack.join(' '), run: () => openProject(p) })),
+        { group: 'ACTIONS', label: systemView ? 'Switch to Editorial view' : 'Switch to Blueprint view', hint: 'TOGGLE', kw: 'blueprint editorial view flip system', run: () => toggle(!systemView) },
+        { group: 'ACTIONS', label: 'Open resume', hint: 'PDF', kw: 'cv download', run: downloadResume },
+        { group: 'ACTIONS', label: 'Copy email address', hint: SITE.email, kw: 'contact mail hire', run: copyEmail },
+        { group: 'LINKS', label: 'GitHub', hint: 'github.com/Mokshitavp1', kw: 'code repo', run: ext(SITE.github) },
+        { group: 'LINKS', label: 'LinkedIn', hint: 'linkedin.com', kw: 'profile', run: ext(SITE.linkedin) },
+        { group: 'LINKS', label: 'freeCodeCamp articles', hint: 'freecodecamp.org', kw: 'writing blog', run: ext(SITE.fcc) },
+        { group: 'LINKS', label: 'Medium', hint: 'medium.com', kw: 'writing blog', run: ext(SITE.medium) }
+      ];
 
       useEffect(() => { document.body.classList.toggle('system', systemView); }, [systemView]);
 
@@ -1662,9 +1835,28 @@
           )}
 
           {scan && <ScanOverlay to={scan} onCover={cover} onDone={done} />}
+
+          <Palette open={pal} items={palItems} onClose={restore => {
+            setPal(false);
+            if (restore) setTimeout(() => { const el = prevFocus.current; if (el && el.focus) el.focus(); }, 0);
+          }} />
+
+          {toast && (
+            <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] border-2 border-signal bg-paper text-signal font-mono text-[11px] tracking-[0.2em] px-4 py-2">{toast}</div>
+          )}
         </div>
       );
     }
+
+    /* For whoever opens dev tools. */
+    (function () {
+      try {
+        console.log('%c Mokshita V P %c ML & AI · open to internships and opportunities ',
+          'background:#181818;color:#F4F1EA;font:700 13px monospace;padding:4px 0',
+          'background:#FF4F00;color:#F4F1EA;font:12px monospace;padding:4px 0');
+        console.log('%cHiring? ' + SITE.email + '\n' + SITE.github + '\nPress Ctrl/Cmd+K on the page to jump around.', 'font:12px monospace;line-height:1.6');
+      } catch (e) { }
+    })();
 
     ReactDOM.createRoot(document.getElementById('root')).render(<App />);
   </script>
