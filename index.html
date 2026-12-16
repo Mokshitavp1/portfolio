@@ -212,9 +212,141 @@
       outline: none;
     }
 
+    /* ---------- blueprint flow: nodes draw in, packets travel the wires ---------- */
+    .bp-node {
+      opacity: 0;
+    }
+
+    .bp-on .bp-node {
+      animation: bpIn .55s cubic-bezier(.22, 1, .36, 1) var(--d) forwards;
+    }
+
+    .bp-on .bp-node.bp-last {
+      animation: bpIn .55s cubic-bezier(.22, 1, .36, 1) var(--d) forwards, bpPing 3.2s linear var(--p) infinite;
+    }
+
+    @keyframes bpIn {
+      0% {
+        opacity: 0;
+        clip-path: inset(-20px 100% -20px -20px);
+        transform: translateY(6px);
+      }
+
+      30% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 1;
+        clip-path: inset(-20px -20px -20px -20px);
+        transform: none;
+      }
+    }
+
+    @keyframes bpPing {
+
+      0%,
+      22%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 79, 0, 0);
+      }
+
+      3% {
+        box-shadow: 0 0 14px 2px rgba(255, 79, 0, .55);
+      }
+    }
+
+    .bp-wire {
+      position: relative;
+      display: inline-block;
+      width: 34px;
+      height: 1px;
+      margin: 0 6px;
+      background: rgba(244, 241, 234, .38);
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    .bp-wire::after {
+      content: '';
+      position: absolute;
+      right: -1px;
+      top: -3px;
+      border-left: 6px solid #FF4F00;
+      border-top: 3.5px solid transparent;
+      border-bottom: 3.5px solid transparent;
+    }
+
+    .bp-on .bp-wire {
+      animation: bpWire .3s ease-out var(--d) forwards;
+    }
+
+    @keyframes bpWire {
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .bp-dot {
+      position: absolute;
+      left: 0;
+      top: -2px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #FF4F00;
+      box-shadow: 0 0 8px 1px rgba(255, 79, 0, .8);
+      opacity: 0;
+    }
+
+    .bp-on .bp-dot {
+      animation: bpDot 3.2s linear var(--p) infinite;
+    }
+
+    @keyframes bpDot {
+      0% {
+        transform: translateX(0);
+        opacity: 0;
+      }
+
+      1% {
+        opacity: 1;
+      }
+
+      13% {
+        transform: translateX(29px);
+        opacity: 1;
+      }
+
+      14%,
+      100% {
+        transform: translateX(29px);
+        opacity: 0;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
+      }
+
+      .bp-node {
+        opacity: 1;
+      }
+
+      .bp-wire {
+        transform: none;
+      }
+
+      .bp-dot {
+        display: none;
+      }
+
+      .bp-on .bp-node,
+      .bp-on .bp-node.bp-last,
+      .bp-on .bp-wire,
+      .bp-on .bp-dot {
+        animation: none;
       }
 
       .blink,
@@ -257,6 +389,13 @@
       medium: 'https://medium.com/@mokshitavp',
       resume: 'resume.pdf'                                  /* keep resume.pdf in the same folder as this file */
     };
+
+    /* Motion helpers. SMIL <animate> tags render nothing when the visitor prefers reduced motion,
+       so every animated print falls back to its static drawing. */
+    const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const Sm = REDUCE ? () => null : props => <animate {...props} />;
+    const SmT = REDUCE ? () => null : props => <animateTransform {...props} />;
+    const SmM = REDUCE ? () => null : props => <animateMotion {...props} />;
 
     /* ================================================================
        DATA — selected works
@@ -386,57 +525,129 @@
     function PreviewArt({ art }) {
       const ink = '#181818', sig = '#FF4F00', hair = '#D8D3C8';
       const S = { width: '100%', height: '100%', display: 'block' };
-      if (art === 'sonar') return (
-        <svg viewBox="0 0 300 190" style={S}>
-          <rect width="300" height="190" fill="#EDE9DE" />
-          {[70, 110, 150, 190].map(r => <circle key={r} cx="150" cy="95" r={r} fill="none" stroke={hair} strokeWidth="1" />)}
-          <circle cx="150" cy="95" r="150" fill="none" stroke={ink} strokeWidth="1.5" strokeDasharray="4 6" />
-          <line x1="150" y1="95" x2="285" y2="40" stroke={sig} strokeWidth="2" />
-          <line x1="150" y1="95" x2="150" y2="25" stroke={hair} strokeWidth="1" />
-          <circle cx="236" cy="62" r="5" fill="none" stroke={sig} strokeWidth="2" />
-          <circle cx="150" cy="95" r="4" fill={ink} />
-          <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>ECHO Δt → DISTANCE</text>
-        </svg>
-      );
-      if (art === 'grid') return (
-        <svg viewBox="0 0 300 190" style={S}>
-          <rect width="300" height="190" fill="#EDE9DE" />
-          {Array.from({ length: 6 }).map((_, i) => (
-            <g key={i}>
-              <rect x={16 + i * 46} y={i % 2 ? 28 : 52} width="34" height={i % 2 ? 44 : 70} fill="none" stroke={i === 3 ? sig : ink} strokeWidth={i === 3 ? 2 : 1.2} />
-              <rect x={16 + i * 46} y={i % 2 ? 128 : 150} width="34" height="18" fill="none" stroke={hair} />
+
+      /* SONAR — a sweep line rotates, the target blip lights as it passes, a ping leaves the source */
+      if (art === 'sonar') {
+        const a0 = Math.atan2(-55, 135), L = Math.hypot(135, 55);
+        return (
+          <svg viewBox="0 0 300 190" style={S}>
+            <rect width="300" height="190" fill="#EDE9DE" />
+            {[70, 110, 150, 190].map(r => <circle key={r} cx="150" cy="95" r={r} fill="none" stroke={hair} strokeWidth="1" />)}
+            <circle cx="150" cy="95" r="150" fill="none" stroke={ink} strokeWidth="1.5" strokeDasharray="4 6" />
+            <line x1="150" y1="95" x2="150" y2="25" stroke={hair} strokeWidth="1" />
+            <circle cx="150" cy="95" r="4" fill="none" stroke={sig} strokeWidth="1.2" opacity="0">
+              <Sm attributeName="r" values="4;150" dur="3.2s" repeatCount="indefinite" />
+              <Sm attributeName="opacity" values="0.6;0" dur="3.2s" repeatCount="indefinite" />
+            </circle>
+            <g>
+              <SmT attributeName="transform" type="rotate" from="0 150 95" to="360 150 95" dur="3.2s" repeatCount="indefinite" />
+              {[3, 2, 1, 0].map(k => {
+                const a = a0 - k * 0.07;
+                return <line key={k} x1="150" y1="95" x2={150 + L * Math.cos(a)} y2={95 + L * Math.sin(a)} stroke={sig} strokeWidth={k ? 1.5 : 2} opacity={[1, .4, .22, .1][k]} />;
+              })}
             </g>
-          ))}
-          <text x="12" y="16" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>YOLOv8 · CLOTHING + POSE</text>
-        </svg>
-      );
+            <circle cx="236" cy="62" r="5" fill="none" stroke={sig} strokeWidth="2">
+              <Sm attributeName="opacity" values="1;0.12" dur="3.2s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="236" cy="62" r="5" fill="none" stroke={sig} strokeWidth="1" opacity="0">
+              <Sm attributeName="r" values="5;18" dur="3.2s" repeatCount="indefinite" />
+              <Sm attributeName="opacity" values="0.9;0" dur="3.2s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="150" cy="95" r="4" fill={ink} />
+            <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>ECHO Δt → DISTANCE</text>
+          </svg>
+        );
+      }
+
+      /* FASHION — detection boxes fly in oversized, then snap onto the clothing grid */
+      if (art === 'grid') {
+        const FX = [-26, 18, -14, 30, -22, 16], FY = [30, -24, -34, 22, 28, -30];
+        return (
+          <svg viewBox="0 0 300 190" style={S}>
+            <rect width="300" height="190" fill="#EDE9DE" />
+            {Array.from({ length: 6 }).map((_, i) => {
+              const x = 16 + i * 46, w = 34, y = i % 2 ? 28 : 52, h = i % 2 ? 44 : 70, ty = i % 2 ? 128 : 150;
+              const common = { dur: '5s', begin: (i * 0.16).toFixed(2) + 's', repeatCount: 'indefinite' };
+              /* SMIL easing cannot overshoot, so the snap carries its own overshoot keyframe: past the target, then back */
+              const snap = { ...common, keyTimes: '0;.11;.15;1', calcMode: 'spline', keySplines: '.22 1 .36 1;.4 0 .6 1;0 0 1 1' };
+              const ov = (a, b) => a + ';' + (b - (a - b) * 0.08).toFixed(2) + ';' + b + ';' + b;
+              return (
+                <g key={i} opacity={REDUCE ? 1 : 0}>
+                  <SmT attributeName="transform" type="translate" values={FX[i] + ' ' + FY[i] + ';' + (FX[i] * -0.08).toFixed(2) + ' ' + (FY[i] * -0.08).toFixed(2) + ';0 0;0 0'} {...snap} />
+                  <Sm attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" {...common} />
+                  <rect x={x} y={y} width={w} height={h} fill="none" stroke={i === 3 ? sig : ink} strokeWidth={i === 3 ? 2 : 1.2}>
+                    <Sm attributeName="x" values={ov(x - w * .25, x)} {...snap} />
+                    <Sm attributeName="y" values={ov(y - h * .25, y)} {...snap} />
+                    <Sm attributeName="width" values={ov(w * 1.5, w)} {...snap} />
+                    <Sm attributeName="height" values={ov(h * 1.5, h)} {...snap} />
+                  </rect>
+                  <rect x={x} y={ty} width="34" height="18" fill="none" stroke={hair} opacity={REDUCE ? 1 : 0}>
+                    <Sm attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.16;.3;.86;1" {...common} />
+                  </rect>
+                </g>
+              );
+            })}
+            <text x="12" y="16" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>YOLOv8 · CLOTHING + POSE</text>
+          </svg>
+        );
+      }
+
+      /* SAHAY — the tracker bars rise out of the centre line one after another */
       if (art === 'wave') return (
         <svg viewBox="0 0 300 190" style={S}>
           <rect width="300" height="190" fill="#EDE9DE" />
           {Array.from({ length: 24 }).map((_, i) => {
             const h = 30 + Math.sin(i * .7) * 22 + (i === 12 ? 36 : 0);
-            return <rect key={i} x={20 + i * 11} y={95 - h / 2} width="5" height={h} fill={i === 12 ? sig : ink} opacity={i === 12 ? 1 : .75} />;
+            const rise = { dur: '4.5s', begin: (i * 0.07).toFixed(2) + 's', repeatCount: 'indefinite', keyTimes: '0;.3;.85;1', calcMode: 'spline', keySplines: '.22 1 .36 1;0 0 1 1;.64 0 .78 0' };
+            return (
+              <rect key={i} x={20 + i * 11} y={REDUCE ? 95 - h / 2 : 95} width="5" height={REDUCE ? h : 0} fill={i === 12 ? sig : ink} opacity={i === 12 ? 1 : .75}>
+                <Sm attributeName="height" values={'0;' + h + ';' + h + ';0'} {...rise} />
+                <Sm attributeName="y" values={'95;' + (95 - h / 2) + ';' + (95 - h / 2) + ';95'} {...rise} />
+              </rect>
+            );
           })}
           <line x1="10" y1="95" x2="290" y2="95" stroke={hair} />
           <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>ROLLING PERFORMANCE TRACKER</text>
         </svg>
       );
-      if (art === 'contour') return (
-        <svg viewBox="0 0 300 190" style={S}>
-          <rect width="300" height="190" fill="#EDE9DE" />
-          {[30, 55, 80, 105, 130].map((r, i) => (
-            <path key={r} d={`M ${40 + i * 10} 160 Q ${90 + i * 8} ${80 - i * 10} ${150} ${100 - i * 14} T ${270 - i * 14} 40`} fill="none" stroke={i === 3 ? sig : ink} strokeWidth={i === 3 ? 2 : 1} />
-          ))}
-          <circle cx="150" cy="86" r="5" fill={sig} />
-          <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>DOWNHILL FLOW → RISK ZONE</text>
-        </svg>
-      );
+
+      /* FLASH FLOOD — contour lines draw themselves, a drop rides the leading edge of the flow line */
+      if (art === 'contour') {
+        const D = i => `M ${40 + i * 10} 160 Q ${90 + i * 8} ${80 - i * 10} ${150} ${100 - i * 14} T ${270 - i * 14} 40`;
+        return (
+          <svg viewBox="0 0 300 190" style={S}>
+            <rect width="300" height="190" fill="#EDE9DE" />
+            {[30, 55, 80, 105, 130].map((r, i) => (
+              <path key={r} d={D(i)} fill="none" stroke={i === 3 ? sig : ink} strokeWidth={i === 3 ? 2 : 1}
+                pathLength="1" strokeDasharray="1" strokeDashoffset={REDUCE ? 0 : 1}>
+                <Sm attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;.45;.85;1" dur="5.5s" begin={(i * 0.3).toFixed(1) + 's'} repeatCount="indefinite" />
+              </path>
+            ))}
+            <circle cx="150" cy="86" r="5" fill={sig} />
+            <circle cx="150" cy="86" r="5" fill="none" stroke={sig} strokeWidth="1.2" opacity="0">
+              <Sm attributeName="r" values="5;16" dur="1.8s" repeatCount="indefinite" />
+              <Sm attributeName="opacity" values="0.8;0" dur="1.8s" repeatCount="indefinite" />
+            </circle>
+            <circle r="3.5" fill={ink} opacity="0">
+              <SmM path={D(3)} calcMode="linear" keyPoints="0;1;1" keyTimes="0;.45;1" dur="5.5s" begin="0.9s" repeatCount="indefinite" />
+              <Sm attributeName="opacity" values="0;1;1;0" keyTimes="0;.03;.85;1" dur="5.5s" begin="0.9s" repeatCount="indefinite" />
+            </circle>
+            <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>DOWNHILL FLOW → RISK ZONE</text>
+          </svg>
+        );
+      }
+
+      /* CLERK — a retrieval scan passes over the columns */
       return (
         <svg viewBox="0 0 300 190" style={S}>
           <rect width="300" height="190" fill="#EDE9DE" />
           {Array.from({ length: 7 }).map((_, i) => (
             <rect key={i} x={24 + i * 36} y={i % 2 ? 40 : 70} width="22" height={i % 2 ? 110 : 80} fill="none" stroke={i === 4 ? sig : ink} strokeWidth={i === 4 ? 2 : 1.2} />
           ))}
+          <line x1="0" y1="24" x2="0" y2="160" stroke={sig} strokeWidth="1.5" opacity="0">
+            <SmT attributeName="transform" type="translate" values="10 0;290 0" dur="3.6s" repeatCount="indefinite" />
+            <Sm attributeName="opacity" values="0;0.9;0.9;0" keyTimes="0;.08;.92;1" dur="3.6s" repeatCount="indefinite" />
+          </line>
           <line x1="10" y1="150" x2="290" y2="150" stroke={hair} />
           <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>NO VERIFIED ANSWER FOUND</text>
         </svg>
@@ -453,7 +664,9 @@
       const canvasRef = useRef(null);
       const nodeEls = useRef([]);
       const moved = useRef(false);
+      const focusRef = useRef(null);                 /* { i, p, open, at } while the sphere is turning to a node */
       const [hot, setHot] = useState(null);
+      const [lock, setLock] = useState(null);        /* the node the sphere is turning to */
 
       useEffect(() => {
         const canvas = canvasRef.current, wrap = wrapRef.current;
@@ -505,7 +718,7 @@
         /* drag / inertia / pointer response */
         let dragging = false, px = 0, py = 0, sx = 0, sy = 0;
         let vx = 0, vy = 0, tx = 0.35, ty = -0.25, mx = 0, my = 0, scrollRot = 0;
-        const onDown = e => { dragging = true; moved.current = false; px = sx = e.clientX; py = sy = e.clientY; wrap.style.cursor = 'grabbing'; };
+        const onDown = e => { focusRef.current = null; setLock(null); dragging = true; moved.current = false; px = sx = e.clientX; py = sy = e.clientY; wrap.style.cursor = 'grabbing'; };
         const onMove = e => {
           const r = wrap.getBoundingClientRect();
           mx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
@@ -546,6 +759,24 @@
           if (!reduce) t += 0.008;
           tx += vx; ty += vy;
           vx *= 0.94; vy *= 0.94;                       // mechanical damping, not floaty
+
+          /* click-to-focus: ease the rotation so this node lands dead centre, facing the camera.
+             Group order is XYZ (v' = Rx·Ry·v), so Y is solved first, then X. The pointer, drift and
+             scroll terms stay in the sum, so the target is recomputed every frame and cannot miss. */
+          const F = focusRef.current;
+          if (F) {
+            vx = 0; vy = 0;
+            const n = nodes[F.i], rr = Math.hypot(n.x, n.z);
+            const wrap = a => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
+            const dY = wrap(Math.atan2(-n.x, n.z) - (tx + mx * 0.22 + t * 0.08 + scrollRot));
+            const dX = wrap(Math.atan2(n.y, rr) - (ty + my * 0.18));
+            tx += dY * 0.12; ty += dX * 0.12;
+            if (Math.abs(dY) < 0.02 && Math.abs(dX) < 0.02) {
+              const now = performance.now();
+              if (!F.at) F.at = now;
+              else if (now - F.at > 380) { focusRef.current = null; setLock(null); F.open(F.p); }   /* a beat, then open */
+            }
+          }
           group.rotation.y = tx + mx * 0.22 + t * 0.08 + scrollRot;
           group.rotation.x = ty + my * 0.18;
           if (!reduce) inner.rotation.y -= 0.006 + Math.abs(vx) * 0.4;
@@ -592,12 +823,16 @@
                 key={p.id}
                 type="button"
                 ref={el => { nodeEls.current[i] = el; }}
-                onClick={() => { if (!moved.current) onOpen(p); }}
+                onClick={() => {
+                  if (moved.current || focusRef.current) return;
+                  if (REDUCE) onOpen(p);
+                  else { focusRef.current = { i, p, open: onOpen, at: 0 }; setLock(p.id); }
+                }}
                 onMouseEnter={() => setHot(p.id)} onMouseLeave={() => setHot(null)}
                 onFocus={() => setHot(p.id)} onBlur={() => setHot(null)}
                 aria-label={'Open case file ' + p.no + ': ' + p.title}
                 className={'gnode absolute left-0 top-0 pointer-events-auto font-mono text-[9px] tracking-wider border px-1.5 py-0.5 whitespace-nowrap transition-colors duration-150 ' +
-                  (hot === p.id ? 'bg-signal text-paper border-signal' : 'bg-paper text-ink border-ink hover:bg-signal hover:text-paper hover:border-signal')}
+                  ((hot === p.id || lock === p.id) ? 'bg-signal text-paper border-signal' : 'bg-paper text-ink border-ink hover:bg-signal hover:text-paper hover:border-signal')}
               >
                 {p.no}<span className="gname"> · {p.title.toUpperCase()}</span>
               </button>
@@ -668,6 +903,62 @@
     }
 
     /* ================================================================
+       DECODE — letters resolve into place left to right (about 0.65 s per line).
+       Hidden copy keeps the layout, so nothing reflows while glyphs change. Plays once per visit.
+    ================================================================ */
+    let headlineDecoded = false;
+    const GLYPHS = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789#%&/<>=+*';
+    const jit = c => ((c * 9301 + 49297) % 233280) / 233280;
+
+    function Decode({ text, delay = 0, dur = 650 }) {
+      const [p, setP] = useState(REDUCE || headlineDecoded ? 1 : 0);
+      const [k, setK] = useState(0);
+      useEffect(() => {
+        if (p >= 1) return;
+        let raf, start = null;
+        const loop = now => {
+          if (start === null) start = now;
+          const e = (now - start - delay) / dur;
+          if (e >= 1) { headlineDecoded = true; setP(1); return; }
+          setP(Math.max(0, e)); setK(Math.floor((now - start) / 45));
+          raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(raf);
+      }, []);
+
+      const n = text.replace(/ /g, '').length;
+      const done = p >= 1;
+      let idx = 0;
+      return (
+        <>
+          <span className="sr-only">{text}</span>
+          {text.split(' ').map((w, wi) => {
+            const out = [...w].map(ch => {
+              const c = idx++;
+              const r = (c / n) * 0.62 + jit(c) * 0.3;
+              if (p >= r || /[.,]/.test(ch)) return [ch, true];
+              return [GLYPHS[Math.floor(jit(c + k * 31) * GLYPHS.length)], false];
+            });
+            return (
+              <React.Fragment key={wi}>
+                {wi > 0 && ' '}
+                <span className="relative inline-block" aria-hidden="true">
+                  <span style={{ visibility: done ? 'visible' : 'hidden' }}>{w}</span>
+                  {!done && (
+                    <span className="absolute left-0 top-0 whitespace-nowrap">
+                      {out.map(([c, ok], ci) => <span key={ci} style={ok ? null : { opacity: 0.45 }}>{c}</span>)}
+                    </span>
+                  )}
+                </span>
+              </React.Fragment>
+            );
+          })}
+        </>
+      );
+    }
+
+    /* ================================================================
        HERO — editorial statement + the project globe
     ================================================================ */
     function Hero({ onOpen }) {
@@ -683,9 +974,9 @@
               </div>
 
               <h1 className="font-serif leading-[0.98] tracking-tight" style={{ fontSize: 'clamp(2.6rem, 6.2vw, 5.6rem)' }}>
-                I build ML systems<br />
-                <em className="text-signal not-italic font-bold">end to end,</em><br />
-                from model <em className="italic font-normal">to product.</em>
+                <Decode text="I build ML systems" /><br />
+                <em className="text-signal not-italic font-bold"><Decode text="end to end," delay={90} /></em><br />
+                <Decode text="from model" delay={180} /> <em className="italic font-normal"><Decode text="to product." delay={180} /></em>
               </h1>
 
               <p className="mt-7 max-w-xl text-[15px] md:text-base leading-relaxed text-ink/75">
@@ -820,7 +1111,7 @@
                         <span className="text-signal">×2.0</span>
                       </div>
                       <div className="h-[190px] overflow-hidden relative">
-                        <PreviewArt art={active.art} />
+                        <PreviewArt key={active.id} art={active.art} />
                         <div className="absolute top-0 left-0 w-full h-[2px] bg-signal/70 scanline"></div>
                       </div>
                       <div className="grid grid-cols-2 border-t border-ink">
@@ -939,7 +1230,7 @@
                   <div className="font-mono text-[11px] text-signal mt-2 tracking-widest">{p.type.toUpperCase()} · {p.year}</div>
 
                   <div className="mt-6 border border-ink h-[220px] overflow-hidden">
-                    <PreviewArt art={p.art} />
+                    <PreviewArt key={p.id} art={p.art} />
                   </div>
 
                   <div className="mt-5 flex flex-wrap gap-3">
@@ -1142,6 +1433,49 @@
        BLUEPRINT VIEW — a different page, not a skin. Dark spec sheet:
        every project drawn as its pipeline, then the stack and numbers.
     ================================================================ */
+    /* One pipeline lane. Nodes draw in left to right once the lane scrolls into view,
+       then a packet (the orange dot) runs wire to wire and pings the output node. */
+    function Lane({ lane }) {
+      const ref = useRef(null);
+      const [on, setOn] = useState(false);
+      useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        if (!('IntersectionObserver' in window)) { setOn(true); return; }
+        const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { setOn(true); io.disconnect(); } }, { threshold: 0.35 });
+        io.observe(el);
+        return () => io.disconnect();
+      }, []);
+
+      const n = lane.steps.length, STEP = 0.3, HOP = 0.42;
+      const total = n * STEP + 0.3;                         /* when the last node has finished drawing */
+      return (
+        <div ref={ref} className={'mt-6 ' + (on ? 'bp-on' : '')}>
+          <div className="text-[9px] tracking-[0.3em] text-paper/45 mb-2">{lane.label}</div>
+          <div className="flex flex-wrap items-center gap-y-2">
+            {lane.steps.map((s, i) => {
+              const last = i === n - 1;
+              const node = (
+                <span
+                  className={'bp-node border px-3 py-2 text-[10px] leading-snug ' + (last ? 'bp-last border-signal text-signal' : 'border-paper/40')}
+                  style={{ '--d': (i * STEP).toFixed(2) + 's', '--p': (total + (n - 2) * HOP + 0.4).toFixed(2) + 's' }}
+                >{s}</span>
+              );
+              /* the wire travels with the node it points at, so a wrapped lane never strands an arrow at a line end */
+              return i === 0 ? <React.Fragment key={i}>{node}</React.Fragment> : (
+                <span key={i} className="inline-flex items-center">
+                  <span className="bp-wire" style={{ '--d': ((i - 0.4) * STEP).toFixed(2) + 's', '--p': (total + (i - 1) * HOP).toFixed(2) + 's' }}>
+                    <i className="bp-dot"></i>
+                  </span>
+                  {node}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
     function SystemSheet() {
       const grid = {
         backgroundImage: 'linear-gradient(rgba(244,241,234,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(244,241,234,.05) 1px, transparent 1px)',
@@ -1186,19 +1520,7 @@
                   <span className="text-[10px] tracking-[0.2em] text-paper/50">{p.type.toUpperCase()} · {p.year}</span>
                 </div>
 
-                {p.pipeline.map(lane => (
-                  <div key={lane.label} className="mt-6">
-                    <div className="text-[9px] tracking-[0.3em] text-paper/45 mb-2">{lane.label}</div>
-                    <div className="flex flex-wrap items-center gap-y-2">
-                      {lane.steps.map((s, i) => (
-                        <React.Fragment key={i}>
-                          {i > 0 && <span className="px-2 text-signal">→</span>}
-                          <span className={'border px-3 py-2 text-[10px] leading-snug ' + (i === lane.steps.length - 1 ? 'border-signal text-signal' : 'border-paper/40')}>{s}</span>
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+                {p.pipeline.map(lane => <Lane key={lane.label} lane={lane} />)}
 
                 <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-[11px]">
                   <div>
@@ -1246,20 +1568,67 @@
     /* ================================================================
        APP
     ================================================================ */
+    /* A scan line sweeps left to right and "develops" the destination view behind it.
+       When the sweep has covered the page the real view is swapped underneath, then the sheet fades away. */
+    function ScanOverlay({ to, onCover, onDone }) {
+      const root = useRef(null), layer = useRef(null), line = useRef(null);
+      const cb = useRef({ onCover, onDone });
+      cb.current = { onCover, onDone };
+
+      useEffect(() => {
+        const dur = 720, ease = 'cubic-bezier(.65,0,.35,1)';
+        const a = layer.current.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: dur, easing: ease, fill: 'forwards' });
+        const b = line.current.animate([{ left: '0%' }, { left: '100%' }], { duration: dur, easing: ease, fill: 'forwards' });
+        let f;
+        a.onfinish = () => {
+          cb.current.onCover();
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            f = root.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-out', fill: 'forwards' });
+            f.onfinish = () => cb.current.onDone();
+          }));
+        };
+        return () => { a.cancel(); b.cancel(); if (f) f.cancel(); };
+      }, []);
+
+      const dark = to === 'dark';
+      const grid = 'linear-gradient(rgba(244,241,234,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(244,241,234,.05) 1px, transparent 1px)';
+      return (
+        <div ref={root} className="fixed inset-0 z-[95]" aria-hidden="true">
+          <div ref={layer} className="absolute inset-0"
+            style={{ clipPath: 'inset(0 100% 0 0)', background: dark ? '#181818' : '#F4F1EA', backgroundImage: dark ? grid : 'none', backgroundSize: '72px 72px' }}></div>
+          <div ref={line} className="absolute top-0 bottom-0"
+            style={{ left: 0, width: 2, background: '#FF4F00', boxShadow: '0 0 18px 4px rgba(255,79,0,.5)' }}>
+            <span className="absolute top-0 bottom-0 right-full" style={{ width: 160, background: 'linear-gradient(90deg, rgba(255,79,0,0), rgba(255,79,0,.22))' }}></span>
+            <span className="absolute font-mono text-[9px] tracking-[0.3em] text-signal whitespace-nowrap" style={{ top: 72, right: 14 }}>DEVELOPING</span>
+          </div>
+        </div>
+      );
+    }
+
     function App() {
       const [systemView, setSystemView] = useState(false);
       const [drawer, setDrawer] = useState(null);
+      const [scan, setScan] = useState(null);                 /* 'dark' | 'light' while the toggle transition runs */
+      const busy = useRef(false);
       const close = useCallback(() => setDrawer(null), []);
-      const toggle = useCallback(v => { setDrawer(null); setSystemView(v); window.scrollTo(0, 0); }, []);
+      const toggle = useCallback(v => {
+        if (busy.current) return;
+        setDrawer(null);
+        if (REDUCE) { setSystemView(v); window.scrollTo(0, 0); return; }
+        busy.current = true;
+        setScan(v ? 'dark' : 'light');
+      }, []);
+      const cover = () => { setSystemView(scan === 'dark'); window.scrollTo(0, 0); };
+      const done = () => { busy.current = false; setScan(null); };
 
       useEffect(() => { document.body.classList.toggle('system', systemView); }, [systemView]);
 
       /* entrance + marquee motion for the editorial view (skipped for reduced-motion users) */
       useEffect(() => {
-        if (systemView || !window.gsap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (systemView || !window.gsap || REDUCE) return;
         const ctx = gsap.context(() => {
           gsap.to('#marquee', { xPercent: -50, ease: 'none', duration: 40, repeat: -1 });
-          gsap.from('h1', { y: 40, opacity: 0, duration: 0.9, ease: 'power4.out', delay: 0.1, clearProps: 'transform,opacity' });
+          gsap.from('h1', { y: 14, opacity: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity' });
           gsap.from('.work-row', { y: 18, opacity: 0, stagger: 0.05, duration: 0.5, ease: 'power3.out', delay: 0.3, clearProps: 'transform,opacity' });
         });
         return () => ctx.revert();
@@ -1291,6 +1660,8 @@
               <CaseDrawer project={drawer} onClose={close} onSelect={setDrawer} />
             </>
           )}
+
+          {scan && <ScanOverlay to={scan} onCover={cover} onDone={done} />}
         </div>
       );
     }
