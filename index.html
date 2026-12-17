@@ -400,6 +400,59 @@
       box-shadow: 0 0 0 #FF4F00;
     }
 
+    /* ---------- hold to develop: no text selection or stray cursor while the blueprint is open ---------- */
+    body.xray {
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: crosshair;
+    }
+
+    /* ---------- finale: one synchronized press-bed slam when the footer is first reached ---------- */
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes slamFlash {
+        0% {
+          background-color: rgba(255, 79, 0, 0);
+          box-shadow: inset 0 0 0 0 #FF4F00;
+        }
+
+        25% {
+          background-color: rgba(255, 79, 0, .22);
+          box-shadow: inset 0 0 0 3px #FF4F00;
+        }
+
+        100% {
+          background-color: rgba(255, 79, 0, 0);
+          box-shadow: inset 0 0 0 0 #FF4F00;
+        }
+      }
+
+      @keyframes slamLine {
+        25% {
+          background-color: #FF4F00;
+          width: 3px;
+        }
+      }
+
+      @keyframes slamBed {
+        40% {
+          transform: translateY(3px);
+        }
+      }
+
+      body.finale .frame-card,
+      body.finale .work-row {
+        animation: slamFlash .22s ease-out 1;
+      }
+
+      body.finale .folio-line {
+        animation: slamLine .22s ease-out 1;
+      }
+
+      body.finale main {
+        animation: slamBed .22s ease-out 1;
+      }
+    }
+
     /* ---------- the press sheet exists only on paper ---------- */
     .print-only {
       display: none;
@@ -1521,6 +1574,8 @@
                   <Icon name="github" className="w-3.5 h-3.5" /> GITHUB
                 </a>
               </div>
+
+              <p className="hidden md:block mt-5 font-mono text-[9px] tracking-[0.25em] text-ink/40">PRESS &amp; HOLD ON THE PAGE — DEVELOP THE BLUEPRINT</p>
             </div>
 
             {/* RIGHT — the globe: a navigable map of the work */}
@@ -1599,7 +1654,7 @@
                 >
                   <span className="col-span-2 md:col-span-1 font-mono text-xs text-ink/40">{p.no}</span>
                   <span className="col-span-10 md:col-span-4">
-                    <span className="work-title font-serif font-bold text-xl md:text-3xl tracking-tight block">{p.title}</span>
+                    <span className="work-title font-serif font-bold text-xl md:text-3xl tracking-tight block"><Scramble text={p.title} row /></span>
                     <span className="md:hidden font-mono text-[10px] text-ink/50">{p.type} · {p.year}</span>
                   </span>
                   <span className="hidden md:block col-span-3 font-mono text-[11px] text-ink/60">{p.type}</span>
@@ -2088,8 +2143,8 @@
             <div className="font-mono text-[10px] tracking-[0.3em] text-ink/50 mb-6">§ 04 — TRANSMISSION</div>
 
             <h2 className="font-serif font-black tracking-tight leading-[0.9] select-none" style={{ fontSize: 'clamp(3rem, 11vw, 10rem)' }}>
-              LET&rsquo;S BUILD<br />
-              <span className="text-transparent" style={{ WebkitTextStroke: '1.5px #181818' }}>THE NEXT ONE</span>
+              <Scramble text={'LET’S BUILD'} /><br />
+              <span className="text-transparent" style={{ WebkitTextStroke: '1.5px #181818' }}><Scramble text="THE NEXT ONE" /></span>
             </h2>
 
             <div className="mt-10 flex flex-col md:flex-row md:items-center gap-5">
@@ -2475,7 +2530,7 @@
       return (
         <div aria-hidden="true" className="noprint hidden lg:flex fixed right-3 top-1/2 z-40 flex-col items-center gap-3 font-mono text-[9px] tracking-[0.25em] text-ink/50 pointer-events-none" style={{ transform: 'translateY(-50%)' }}>
           <span className="tabular-nums" style={{ writingMode: 'vertical-rl' }}>{s.n ? 'SHEET 0' + s.n + ' / 04' : 'COVER'}</span>
-          <span className="relative block w-px h-24 bg-hair">
+          <span className="folio-line relative block w-px h-24 bg-hair">
             <span className="absolute left-0 top-0 block w-px bg-signal" style={{ height: (s.p * 100).toFixed(1) + '%' }}></span>
           </span>
         </div>
@@ -2650,6 +2705,158 @@
     }
 
 
+    /* ================================================================
+       SCRAMBLE — hover a word and it re-scrambles, then resolves back (about 0.5 s). Reuses the
+       headline's glyph set. With row, any hover on the surrounding index row triggers it.
+    ================================================================ */
+    function ScrambleWord({ w, row }) {
+      const host = useRef(null);
+      const [o, setO] = useState(null);
+      useEffect(() => {
+        if (REDUCE) return;
+        const el = row ? host.current.closest('.work-row') : host.current;
+        if (!el) return;
+        let raf = 0, k = 0;
+        const go = () => {
+          if (raf) return;
+          const t0 = performance.now(), dur = 460;
+          const loop = now => {
+            const p = (now - t0) / dur;
+            if (p >= 1) { raf = 0; setO(null); return; }
+            k++;
+            setO([...w].map((ch, i) => (p >= (i / w.length) * 0.7 + jit(i) * 0.25 || /[.,’'-]/.test(ch)) ? ch : GLYPHS[Math.floor(jit(i + k * 31) * GLYPHS.length)]).join(''));
+            raf = requestAnimationFrame(loop);
+          };
+          raf = requestAnimationFrame(loop);
+        };
+        el.addEventListener('mouseenter', go);
+        return () => { el.removeEventListener('mouseenter', go); if (raf) cancelAnimationFrame(raf); };
+      }, [w, row]);
+      return (
+        <span ref={host} className="relative inline-block">
+          <span style={{ opacity: o ? 0 : 1 }}>{w}</span>
+          {o && <span aria-hidden="true" className="absolute left-0 top-0 whitespace-nowrap">{o}</span>}
+        </span>
+      );
+    }
+    function Scramble({ text, row }) {
+      return text.split(' ').map((w, i) => <React.Fragment key={i}>{i > 0 && ' '}<ScrambleWord w={w} row={row} /></React.Fragment>);
+    }
+
+    /* ================================================================
+       HOLD TO DEVELOP — press and hold on empty page (mouse or pen) and a circle grows around the
+       cursor, "developing" the blueprint underneath: the pipelines show through only inside the
+       spotlight. Release and the paper closes back over it. Buttons, links, the globe and the
+       film strip keep their own press behaviour.
+    ================================================================ */
+    const XRAY_SKIP = 'a, button, input, textarea, select, label, canvas, aside, nav, [role="dialog"], .filmstrip, .gnode';
+    function XRay() {
+      const root = useRef(null), ring = useRef(null);
+      useEffect(() => {
+        const st = { on: false, x: 0, y: 0, sx: 0, sy: 0, r: 0, target: 0, raf: 0, timer: 0 };
+        const MAX = 300;
+        const paint = () => {
+          const el = root.current, rg = ring.current;
+          if (!el || !rg) return;
+          const r = st.r, vis = r > 1 ? 'visible' : 'hidden';
+          const mask = 'radial-gradient(circle at ' + st.x + 'px ' + st.y + 'px, #000 0, #000 ' + (r * 0.62).toFixed(1) + 'px, transparent ' + r.toFixed(1) + 'px)';
+          el.style.webkitMaskImage = mask; el.style.maskImage = mask; el.style.visibility = vis;
+          const d = r * 1.24;
+          rg.style.visibility = vis; rg.style.width = rg.style.height = d.toFixed(1) + 'px';
+          rg.style.transform = 'translate(' + (st.x - d / 2).toFixed(1) + 'px,' + (st.y - d / 2).toFixed(1) + 'px)';
+        };
+        const tick = () => {
+          st.r += (st.target - st.r) * (st.target ? 0.14 : 0.22);
+          if (Math.abs(st.target - st.r) < 0.5) st.r = st.target;
+          paint();
+          st.raf = st.r !== st.target ? requestAnimationFrame(tick) : 0;
+        };
+        const kick = () => { if (REDUCE) { st.r = st.target; paint(); } else if (!st.raf) st.raf = requestAnimationFrame(tick); };
+        const start = () => {
+          st.timer = 0; st.on = true; st.target = MAX;
+          document.body.classList.add('xray');
+          const s = window.getSelection && window.getSelection();
+          if (s && s.removeAllRanges) s.removeAllRanges();
+          sndWhir(0.35);
+          kick();
+        };
+        const stop = () => {
+          clearTimeout(st.timer); st.timer = 0;
+          if (!st.on) return;
+          st.on = false; st.target = 0;
+          document.body.classList.remove('xray');
+          kick();
+        };
+        const down = e => {
+          if (e.button !== 0 || e.pointerType === 'touch') return;
+          if (document.body.classList.contains('system') || document.body.style.overflow === 'hidden') return;
+          if (e.target.closest && e.target.closest(XRAY_SKIP)) return;
+          st.x = st.sx = e.clientX; st.y = st.sy = e.clientY;
+          clearTimeout(st.timer); st.timer = setTimeout(start, 240);
+        };
+        const move = e => {
+          st.x = e.clientX; st.y = e.clientY;
+          if (st.timer && Math.hypot(e.clientX - st.sx, e.clientY - st.sy) > 8) { clearTimeout(st.timer); st.timer = 0; }
+          if (st.on || st.r) paint();
+        };
+        const sel = e => { if (st.on) e.preventDefault(); };
+        window.addEventListener('pointerdown', down);
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', stop);
+        window.addEventListener('pointercancel', stop);
+        window.addEventListener('blur', stop);
+        window.addEventListener('contextmenu', stop);
+        document.addEventListener('selectstart', sel);
+        return () => {
+          stop(); if (st.raf) cancelAnimationFrame(st.raf);
+          window.removeEventListener('pointerdown', down);
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', stop);
+          window.removeEventListener('pointercancel', stop);
+          window.removeEventListener('blur', stop);
+          window.removeEventListener('contextmenu', stop);
+          document.removeEventListener('selectstart', sel);
+        };
+      }, []);
+      const grid = 'linear-gradient(rgba(244,241,234,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(244,241,234,.05) 1px, transparent 1px)';
+      return (
+        <>
+          <div ref={root} aria-hidden="true" className="noprint fixed inset-0 z-[80] pointer-events-none overflow-hidden font-mono text-paper"
+            style={{ visibility: 'hidden', background: '#181818', backgroundImage: grid, backgroundSize: '72px 72px' }}>
+            <div className="max-w-[1500px] mx-auto px-8 pt-24">
+              <div className="text-[10px] tracking-[0.3em] text-signal mb-6">BLUEPRINT — DEVELOPED</div>
+              <div className="grid grid-cols-3 gap-x-10 gap-y-8">
+                {PROJECTS.map(p => (
+                  <div key={p.id}>
+                    <div className="font-serif font-bold text-2xl tracking-tight mb-2"><span className="text-signal font-mono text-xs mr-2">{p.no}</span>{p.title}</div>
+                    {p.pipeline.map(l => (
+                      <div key={l.label} className="mb-3">
+                        <div className="text-[8px] tracking-[0.3em] text-paper/45 mb-1">{l.label}</div>
+                        <div className="flex flex-wrap items-center gap-1">
+                          {l.steps.map((s, i, a) => (
+                            <React.Fragment key={i}>
+                              {i > 0 && <span className="text-signal text-[10px]">→</span>}
+                              <span className={'border px-2 py-1 text-[9px] leading-snug ' + (i === a.length - 1 ? 'border-signal text-signal' : 'border-paper/40')}>{s}</span>
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div ref={ring} aria-hidden="true" className="noprint fixed top-0 left-0 z-[81] pointer-events-none rounded-full border border-signal/60" style={{ visibility: 'hidden' }}>
+            <span className="absolute left-1/2 -translate-x-1/2 font-mono text-[8px] tracking-[0.3em] text-signal whitespace-nowrap" style={{ top: -14 }}>DEVELOPING</span>
+          </div>
+        </>
+      );
+    }
+
+    const FINALE = { done: false };
+
+
     function App() {
       const [systemView, setSystemView] = useState(false);
       const [drawer, setDrawer] = useState(null);
@@ -2736,6 +2943,21 @@
       }, []);
       useEffect(() => { document.title = plates ? 'Plate Room - Mokshita VP' : BASE_TITLE; if (plates) window.scrollTo(0, 0); }, [plates]);
       useEffect(() => animatedFavicon(), []);
+      /* finale: the first time the footer is reached, everything flashes once like a press bed closing */
+      useEffect(() => {
+        if (systemView || plates || REDUCE || FINALE.done || !('IntersectionObserver' in window)) return;
+        const el = document.getElementById('contact');
+        if (!el) return;
+        const io = new IntersectionObserver(es => {
+          if (!es.some(e => e.isIntersecting)) return;
+          FINALE.done = true; io.disconnect();
+          sndStamp();
+          document.body.classList.add('finale');
+          setTimeout(() => document.body.classList.remove('finale'), 450);
+        }, { threshold: 0.3 });
+        io.observe(el);
+        return () => io.disconnect();
+      }, [systemView, plates]);
       useEffect(() => {
         const f = e => { if (SND.on && e.target && e.target.closest && e.target.closest('.btn-press')) sndClick(); };
         document.addEventListener('pointerdown', f, true);
@@ -2783,6 +3005,7 @@
               </div>
               <PrintSheet />
               <Folio />
+              <XRay />
             </>
           )}
 
