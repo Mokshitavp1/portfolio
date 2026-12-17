@@ -9,7 +9,8 @@
     content="Mokshita VP - B.Tech AI & ML student (batch 2028) with hands-on experience in Python, computer vision, RAG and full-stack development. Published technical author on freeCodeCamp." />
   <meta name="theme-color" content="#F4F1EA" />
 
-  <!-- Open Graph / Twitter (add og:url and og:image once the site is deployed) -->
+  <!-- Open Graph / Twitter. Open the site at /#plates and press EXPORT OG IMAGE to get og.png in this same
+       editorial style; host it next to this file, then add og:url and an absolute og:image once deployed. -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Mokshita VP - Machine Learning & AI" />
   <meta property="og:description"
@@ -18,14 +19,14 @@
   <meta name="twitter:title" content="Mokshita VP - Machine Learning & AI" />
   <meta name="twitter:description"
     content="Computer vision, RAG and full-stack projects. Published technical author on freeCodeCamp." />
-  <link rel="icon"
+  <link id="favicon" rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23181818'/%3E%3Crect x='10' y='10' width='12' height='12' fill='%23FF4F00'/%3E%3C/svg%3E" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=IBM+Plex+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
 
   <!-- Tailwind (pinned) -->
@@ -35,7 +36,7 @@
       theme: {
         extend: {
           colors: { paper: '#F4F1EA', ink: '#181818', hair: '#D8D3C8', signal: '#FF4F00', paper2: '#EDE9DE' },
-          fontFamily: { serif: ['"Playfair Display"', 'Georgia', 'serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] }
+          fontFamily: { serif: ['Fraunces', 'Georgia', 'serif'], mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'] }
         }
       }
     }
@@ -53,6 +54,7 @@
   <style>
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 4.5rem;   /* anchors land below the fixed 56px bar */
     }
 
     body {
@@ -361,6 +363,329 @@
         transition: none;
       }
     }
+    /* ---------- type details ---------- */
+    .font-serif {
+      font-variation-settings: "SOFT" 30, "WONK" 1;
+    }
+
+    h1,
+    h2,
+    p,
+    blockquote {
+      hanging-punctuation: first allow-end;
+    }
+
+    /* ---------- globe: a small plate opens beside the hovered node ---------- */
+    .gthumb {
+      left: 100%;
+      margin-left: 10px;
+    }
+
+    .gnode[data-side="l"] .gthumb {
+      left: auto;
+      right: 100%;
+      margin-left: 0;
+      margin-right: 10px;
+    }
+
+    .btn-press.spec-btn {
+      box-shadow: 0 3px 0 #FF4F00;
+    }
+
+    .btn-press.spec-btn:hover {
+      box-shadow: 0 4px 0 #FF4F00;
+    }
+
+    .btn-press.spec-btn:active {
+      box-shadow: 0 0 0 #FF4F00;
+    }
+
+    /* ---------- the press sheet exists only on paper ---------- */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 11mm 12mm;
+      }
+
+      html,
+      body,
+      body.system {
+        background: #fff !important;
+        color: #181818 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .noprint,
+      .grain,
+      .screen-only {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      #root>div {
+        background: #fff !important;
+        color: #181818 !important;
+        min-height: 0 !important;
+      }
+
+      /* editorial view → one-page press sheet */
+      .pp {
+        font-family: Fraunces, Georgia, serif;
+        font-size: 8.5pt;
+        line-height: 1.38;
+        color: #181818;
+      }
+
+      .pp-mono,
+      .pp-kicker,
+      .pp-links,
+      .pp-h,
+      .pp-no,
+      .pp-sub,
+      .pp-meta,
+      .pp-row span,
+      .pp-colophon {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+      }
+
+      .pp-mast {
+        border-bottom: 0.6mm solid #181818;
+        padding-bottom: 4mm;
+      }
+
+      .pp-kicker {
+        display: flex;
+        align-items: center;
+        gap: 2.5mm;
+        font-size: 6.2pt;
+        letter-spacing: .26em;
+        color: #666;
+      }
+
+      .pp-kicker::before {
+        content: '';
+        width: 9mm;
+        height: .35mm;
+        background: #FF4F00;
+      }
+
+      .pp-name {
+        font-size: 31pt;
+        line-height: 1;
+        font-weight: 800;
+        letter-spacing: -.02em;
+        margin: 3mm 0 2.5mm;
+      }
+
+      .pp-sum {
+        max-width: 158mm;
+        color: #333;
+        margin: 0;
+      }
+
+      .pp-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1mm 5mm;
+        font-size: 6.4pt;
+        margin-top: 2.6mm;
+      }
+
+      .pp-links b {
+        color: #FF4F00;
+        font-weight: 500;
+        margin-right: 1.2mm;
+      }
+
+      .pp-h {
+        font-size: 6.2pt;
+        font-weight: 500;
+        letter-spacing: .28em;
+        text-transform: uppercase;
+        color: #FF4F00;
+        border-bottom: .25mm solid #181818;
+        padding: 4.6mm 0 1.3mm;
+        margin: 0 0 1.4mm;
+      }
+
+      .pp-plate {
+        display: grid;
+        grid-template-columns: 17mm 1fr;
+        gap: 0 3mm;
+        padding: 1.5mm 0;
+        border-bottom: .2mm dotted #999;
+        break-inside: avoid;
+      }
+
+      .pp-no {
+        font-size: 6pt;
+        letter-spacing: .12em;
+        color: #666;
+        padding-top: 1mm;
+      }
+
+      .pp-title {
+        font-size: 10.5pt;
+        font-weight: 700;
+        letter-spacing: -.01em;
+      }
+
+      .pp-sub {
+        font-size: 6.2pt;
+        letter-spacing: .1em;
+        color: #666;
+        margin-left: 2mm;
+      }
+
+      .pp-plate p {
+        margin: .4mm 0 0;
+      }
+
+      .pp-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 4mm;
+        font-size: 6pt;
+        color: #555;
+        margin-top: .8mm;
+      }
+
+      .pp-meta b {
+        font-weight: 500;
+        color: #999;
+        margin-right: 1mm;
+      }
+
+      .pp-cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 9mm;
+      }
+
+      .pp-row {
+        display: flex;
+        gap: 2mm;
+        align-items: flex-end;
+        padding: .7mm 0;
+        break-inside: avoid;
+      }
+
+      .pp-row b {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .pp-row i {
+        flex: 1;
+        border-bottom: .2mm dotted #888;
+        margin-bottom: 1mm;
+        min-width: 4mm;
+      }
+
+      .pp-row span {
+        font-size: 6.2pt;
+        text-align: right;
+        max-width: 62%;
+      }
+
+      .pp-colophon {
+        display: flex;
+        justify-content: space-between;
+        gap: 4mm;
+        margin-top: 5mm;
+        padding-top: 1.8mm;
+        border-top: .25mm solid #181818;
+        font-size: 5.4pt;
+        letter-spacing: .2em;
+        color: #666;
+        text-transform: uppercase;
+      }
+
+      /* blueprint view → spec sheet: just the pipelines */
+      .spec-main {
+        background: none !important;
+        color: #181818 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        font-size: 9pt;
+      }
+
+      .spec-main [class*="text-paper"] {
+        color: #555 !important;
+      }
+
+      .spec-main [class*="border-paper"] {
+        border-color: #bbb !important;
+      }
+
+      .spec-main .text-signal {
+        color: #FF4F00 !important;
+      }
+
+      .spec-main .bp-node {
+        opacity: 1 !important;
+        animation: none !important;
+        clip-path: none !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border-color: #999 !important;
+      }
+
+      .spec-main .bp-node.border-signal {
+        border-color: #FF4F00 !important;
+      }
+
+      .spec-main .bp-wire {
+        transform: none !important;
+        animation: none !important;
+        background: #777 !important;
+      }
+
+      .spec-main .bp-dot {
+        display: none !important;
+      }
+
+      .spec-main section {
+        break-inside: avoid;
+        margin-top: 7mm !important;
+        padding-top: 3mm !important;
+      }
+
+      .spec-main h1 {
+        font-size: 26pt !important;
+      }
+
+      .spec-main dl {
+        margin-top: 4mm !important;
+      }
+
+      .spec-main dl>div {
+        padding-top: 1.6mm !important;
+        padding-bottom: 1.6mm !important;
+      }
+
+      .spec-hide {
+        display: none !important;
+      }
+
+      .spec-colophon {
+        margin-top: 8mm;
+        padding-top: 2mm;
+        border-top: .25mm solid #181818;
+        font: 500 6pt "IBM Plex Mono", monospace;
+        letter-spacing: .2em;
+        color: #666;
+        text-transform: uppercase;
+      }
+    }
   </style>
 </head>
 
@@ -369,7 +694,7 @@
     class="sr-only focus:not-sr-only fixed top-2 left-2 z-[100] bg-ink text-paper font-mono text-xs px-3 py-2">Skip to
     work</a>
   <div id="root"></div>
-  <div class="grain"></div>
+  <div class="grain noprint"></div>
   <noscript>
     <p style="padding:6rem 2rem;font-family:monospace">Mokshita VP - B.Tech AI &amp; ML. This portfolio needs
       JavaScript. GitHub: github.com/Mokshitavp1</p>
@@ -441,6 +766,138 @@
     }
 
     /* ================================================================
+       PRESS SOUNDS — opt-in only (the SND lamp in the top bar, or Ctrl/Cmd+K). Everything is
+       synthesised with the Web Audio API, so there are no audio files. Silent until switched on.
+    ================================================================ */
+    const BASE_TITLE = document.title;
+    const SND = { on: false, ctx: null };
+    function actx() {
+      if (!SND.ctx) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        try { SND.ctx = new C(); } catch (e) { return null; }
+      }
+      if (SND.ctx.state === 'suspended') SND.ctx.resume();
+      return SND.ctx;
+    }
+    function noiseBuf(c, d) {
+      const n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0);
+      for (let i = 0; i < n; i++) a[i] = Math.random() * 2 - 1;
+      return b;
+    }
+    /* a key-press: a bright tick on top of a short low thock */
+    function sndClick() {
+      if (!SND.on) return;
+      const c = actx(); if (!c) return;
+      const t = c.currentTime;
+      const s = c.createBufferSource(); s.buffer = noiseBuf(c, 0.04);
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 1.1;
+      const g = c.createGain(); g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+      s.connect(f).connect(g).connect(c.destination); s.start(t);
+      const o = c.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.05);
+      const og = c.createGain(); og.gain.setValueAtTime(0.22, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      o.connect(og).connect(c.destination); o.start(t); o.stop(t + 0.08);
+    }
+    /* the rubber stamp when the email is copied */
+    function sndStamp() {
+      if (!SND.on) return;
+      const c = actx(); if (!c) return;
+      const t = c.currentTime;
+      const o = c.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(125, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.16);
+      const og = c.createGain(); og.gain.setValueAtTime(0.7, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      o.connect(og).connect(c.destination); o.start(t); o.stop(t + 0.26);
+      const s = c.createBufferSource(); s.buffer = noiseBuf(c, 0.1);
+      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520;
+      const g = c.createGain(); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      s.connect(f).connect(g).connect(c.destination); s.start(t);
+    }
+    /* a dot-matrix print head sweeping across, for the scan transition */
+    function sndWhir(dur) {
+      if (!SND.on) return;
+      const c = actx(); if (!c) return;
+      const t = c.currentTime;
+      const o = c.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(110, t); o.frequency.linearRampToValueAtTime(165, t + dur);
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2;
+      bp.frequency.setValueAtTime(900, t); bp.frequency.linearRampToValueAtTime(2300, t + dur);
+      const am = c.createGain(); am.gain.value = 0.05;
+      const lfo = c.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 34;
+      const lg = c.createGain(); lg.gain.value = 0.045;
+      lfo.connect(lg); lg.connect(am.gain);
+      const env = c.createGain();
+      env.gain.setValueAtTime(0.0001, t); env.gain.exponentialRampToValueAtTime(1, t + 0.05);
+      env.gain.setValueAtTime(1, t + dur - 0.08); env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(bp).connect(am).connect(env).connect(c.destination);
+      o.start(t); lfo.start(t); o.stop(t + dur + 0.02); lfo.stop(t + dur + 0.02);
+    }
+
+    /* ================================================================
+       ANIMATED FAVICON — a registration mark turns in 15° steps while the square blinks.
+       Redrawn twice a second on a 32px canvas; paused in background tabs; static under reduced motion.
+    ================================================================ */
+    function animatedFavicon() {
+      const link = document.getElementById('favicon');
+      if (!link || REDUCE) return;
+      const c = document.createElement('canvas'); c.width = c.height = 32;
+      const g = c.getContext('2d');
+      if (!g) return;
+      let step = 0;
+      const draw = () => {
+        if (document.hidden) return;
+        g.fillStyle = '#181818'; g.fillRect(0, 0, 32, 32);
+        g.save(); g.translate(16, 16); g.rotate(step * Math.PI / 12);
+        g.strokeStyle = '#F4F1EA'; g.lineWidth = 1.6;
+        g.beginPath(); g.arc(0, 0, 10, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(-14, 0); g.lineTo(14, 0); g.moveTo(0, -14); g.lineTo(0, 14); g.stroke();
+        g.restore();
+        if (step % 2 === 0) { g.fillStyle = '#FF4F00'; g.fillRect(12, 12, 8, 8); }
+        try { link.type = 'image/png'; link.href = c.toDataURL('image/png'); } catch (e) { }
+        step = (step + 1) % 24;
+      };
+      draw();
+      const id = setInterval(draw, 500);
+      return () => clearInterval(id);
+    }
+
+    /* ================================================================
+       LATEST TRANSMISSION — the newest article from the freeCodeCamp and Medium feeds becomes a
+       frame in the Contact Sheet. Browsers cannot read those feeds directly (CORS), so the feeds go
+       through the public rss2json converter. If anything fails the frame simply does not appear.
+       A good result is cached for 30 minutes per tab.
+    ================================================================ */
+    const FEEDS = [
+      ['FREECODECAMP', 'https://www.freecodecamp.org/news/author/vpmokshita/rss/'],
+      ['MEDIUM', 'https://medium.com/feed/@mokshitavp']
+    ];
+    async function loadLatest() {
+      try {
+        const c = JSON.parse(sessionStorage.getItem('latest-tx') || 'null');
+        if (c && Date.now() - c.t < 1800000) return c.item;
+      } catch (e) { }
+      const lists = await Promise.all(FEEDS.map(([src, url]) =>
+        fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url))
+          .then(r => r.ok ? r.json() : Promise.reject(r.status))
+          .then(d => (d && d.status === 'ok' && Array.isArray(d.items) ? d.items : []).map(it => ({
+            src, title: String(it.title || '').trim(), link: String(it.link || ''),
+            at: new Date(String(it.pubDate || '').replace(' ', 'T') + 'Z')
+          })))
+          .catch(() => [])
+      ));
+      const all = [].concat(...lists).filter(x => x.title && /^https:\/\//.test(x.link) && !isNaN(x.at));
+      if (!all.length) return null;
+      all.sort((a, b) => b.at - a.at);
+      const n = all[0];
+      const item = {
+        tag: 'LATEST', title: n.title, meta: 'NEW ON ' + n.src + ' ↗', icon: 'radio', href: n.link,
+        date: n.at.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(/\./g, '').toUpperCase()
+      };
+      try { sessionStorage.setItem('latest-tx', JSON.stringify({ t: Date.now(), item })); } catch (e) { }
+      return item;
+    }
+
+    /* ================================================================
        DATA — selected works
        links.repo / links.demo / links.writeup: paste URLs and the
        buttons appear in each case file automatically.
@@ -455,6 +912,7 @@
         metrics: [['RETRIEVAL', 'hash-vector + BM25'], ['MODEL', 'Qwen2.5-7B via Ollama'], ['MODES', 'FAST · DEEP · AUTO'], ['RESULT', '2nd · startup pitch']],
         note: 'A fully on-device legal research assistant for Indian contract law, built over Supreme Court judgments on Contract Act §74, so a lawyer’s queries and documents never leave their machine. When it cannot ground a claim it returns “no verified answer found” instead of hallucinating. 2nd place at the startup pitch competition held at Kommuri Pratap Reddy Institute of Technology.',
         art: 'columns',
+        exhibit: { kind: 'refusal', tag: 'WIREFRAME', title: 'When nothing can be cited', cap: 'Sketch of the refusal state: no verified answer rather than a guess. A wireframe, not a screenshot.' },
         links: { repo: '', demo: '', writeup: '' },
         pipeline: [
           { label: 'QUERY PATH', steps: ['QUERY', 'HYBRID RETRIEVAL · BM25 + HASH-VECTOR', 'QUERY MODE · FAST / DEEP / AUTO', 'LOCAL LLM · QWEN2.5-7B (OLLAMA)', 'CITATION CHECK', 'VERIFIED ANSWER  |  “NO VERIFIED ANSWER FOUND”'] }
@@ -468,6 +926,7 @@
         metrics: [['TEAM', '6 engineers'], ['ENGINE', 'tracker + tier rules'], ['GAMES', '4 cognitive therapy games'], ['RESULT', '2nd · SIH internal']],
         note: 'A dementia care platform. A rolling performance tracker with rule-based tier adjustment scales difficulty across four cognitive therapy games, and a comfort de-escalation system detects patient distress and alerts caregivers through a dashboard. 2nd place in the internal Smart India Hackathon at SIT Hyderabad.',
         art: 'wave',
+        exhibit: { kind: 'tiers', tag: 'SCHEMATIC', title: 'Tier follows the tracker', cap: 'Illustrative shape of the rule-based tier adjustment. No real thresholds are shown.' },
         links: { repo: '', demo: '', writeup: '' },
         pipeline: [
           { label: 'DIFFICULTY ENGINE', steps: ['SESSION RESULTS', 'ROLLING PERFORMANCE TRACKER', 'RULE-BASED TIER ADJUSTMENT', 'DIFFICULTY ACROSS 4 GAMES'] },
@@ -482,6 +941,7 @@
         metrics: [['GITHUB', '14 ★ · 4 forks'], ['LOAD TEST', '100% @ 8 concurrent'], ['P99 LATENCY', '2.1 s'], ['DEPLOY', 'Render · Docker']],
         note: 'Clothing and pose analysis runs through a real-world data-preprocessing and feature-extraction pipeline, and a feedback loop evaluates recommendations against user feedback so suggestions improve over time. Documented in a public technical walkthrough. Load-tested honestly: the first run hit 87.5% success at concurrency 8 — five HTTP 503s from a 0.2 s semaphore timeout on four image-job slots. Raising it to 10 s gave 100% success, with p99 moving from 1.1 s to 2.1 s. Both runs are documented in the repo README.',
         art: 'grid',
+        exhibit: { kind: 'loadtest', tag: 'MEASURED', title: 'Load test, concurrency 8', cap: 'Run 1: 0.2 s semaphore timeout, five HTTP 503s. Run 2: 10 s timeout, no failures. Both runs are documented in the repo README.' },
         links: { repo: 'https://github.com/' + GH_REPO, demo: '', writeup: '' },
         pipeline: [
           { label: 'VISION + LEARNING LOOP', steps: ['IMAGE', 'YOLOv8 · CLOTHING + POSE', 'FEATURE EXTRACTION', 'OUTFIT RECOMMENDATION', 'USER FEEDBACK', 'LOOPS BACK · BETTER SUGGESTIONS'] },
@@ -496,6 +956,7 @@
         metrics: [['INPUT', 'weather + satellite'], ['MODEL', 'downhill routing'], ['RISK', 'downstream zones'], ['HORIZON', 'early warning']],
         note: 'A pipeline that asks: if rain falls here, where does the water go? Terrain-weighted flow routing flags communities downhill of intense cells.',
         art: 'contour',
+        exhibit: { kind: 'routing', tag: 'SCHEMATIC', title: 'Where the water goes', cap: 'Illustrative: an intense rain cell routed downhill to a community.' },
         links: { repo: '', demo: '', writeup: '' },
         pipeline: [
           { label: 'INPUTS → MODEL → OUTPUT', steps: ['WEATHER + SATELLITE + TERRAIN', 'DOWNHILL FLOW ROUTING', 'DOWNSTREAM RISK ZONES'] }
@@ -509,6 +970,7 @@
         metrics: [['PIPELINE', 'chirp → x-corr → range'], ['HARDWARE', 'speaker + mic only'], ['FINDING', 'mic DSP strips ultrasound'], ['STATUS', 'prototype']],
         note: 'The signal pipeline is built; the interesting problem turned out to be hardware. The laptop mic’s built-in enhancement filters out everything outside human hearing, so ultrasonic echoes never arrive. Open directions: a near-inaudible 8–12 kHz band, the browser Web Audio API, and broadband click impulses.',
         art: 'sonar',
+        exhibit: { kind: 'passband', tag: 'SCHEMATIC', title: 'Why the echoes never arrive', cap: 'Illustrative frequency axis, not a measurement: the laptop mic filters out the ultrasonic band.' },
         links: { repo: '', demo: '', writeup: '' },
         pipeline: [
           { label: 'ECHO PIPELINE', steps: ['CHIRP GENERATION', 'LAPTOP SPEAKER', 'MIC · ECHO CAPTURE', 'CROSS-CORRELATION', 'RANGE ESTIMATE', 'LIVE DASHBOARD'] }
@@ -597,7 +1059,7 @@
               <Sm attributeName="opacity" values="0.9;0" dur="3.2s" repeatCount="indefinite" />
             </circle>
             <circle cx="150" cy="95" r="4" fill={ink} />
-            <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>ECHO Δt → DISTANCE</text>
+            <text x="12" y="180" fontFamily="IBM Plex Mono" fontSize="9" fill={ink}>ECHO Δt → DISTANCE</text>
           </svg>
         );
       }
@@ -630,7 +1092,7 @@
                 </g>
               );
             })}
-            <text x="12" y="16" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>YOLOv8 · CLOTHING + POSE</text>
+            <text x="12" y="16" fontFamily="IBM Plex Mono" fontSize="9" fill={ink}>YOLOv8 · CLOTHING + POSE</text>
           </svg>
         );
       }
@@ -650,7 +1112,7 @@
             );
           })}
           <line x1="10" y1="95" x2="290" y2="95" stroke={hair} />
-          <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>ROLLING PERFORMANCE TRACKER</text>
+          <text x="12" y="180" fontFamily="IBM Plex Mono" fontSize="9" fill={ink}>ROLLING PERFORMANCE TRACKER</text>
         </svg>
       );
 
@@ -675,7 +1137,7 @@
               <SmM path={D(3)} calcMode="linear" keyPoints="0;1;1" keyTimes="0;.45;1" dur="5.5s" begin="0.9s" repeatCount="indefinite" />
               <Sm attributeName="opacity" values="0;1;1;0" keyTimes="0;.03;.85;1" dur="5.5s" begin="0.9s" repeatCount="indefinite" />
             </circle>
-            <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>DOWNHILL FLOW → RISK ZONE</text>
+            <text x="12" y="180" fontFamily="IBM Plex Mono" fontSize="9" fill={ink}>DOWNHILL FLOW → RISK ZONE</text>
           </svg>
         );
       }
@@ -692,7 +1154,7 @@
             <Sm attributeName="opacity" values="0;0.9;0.9;0" keyTimes="0;.08;.92;1" dur="3.6s" repeatCount="indefinite" />
           </line>
           <line x1="10" y1="150" x2="290" y2="150" stroke={hair} />
-          <text x="12" y="180" fontFamily="JetBrains Mono" fontSize="9" fill={ink}>NO VERIFIED ANSWER FOUND</text>
+          <text x="12" y="180" fontFamily="IBM Plex Mono" fontSize="9" fill={ink}>NO VERIFIED ANSWER FOUND</text>
         </svg>
       );
     }
@@ -835,6 +1297,7 @@
             el.dataset.front = v.z > 0.55 ? '1' : '0';
             v.project(camera);
             const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
+            el.dataset.side = x > W * 0.58 ? 'l' : 'r';
             el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)';
             el.style.opacity = facing ? '1' : '0.18';
             el.style.pointerEvents = facing ? 'auto' : 'none';
@@ -874,10 +1337,17 @@
                 onMouseEnter={() => setHot(p.id)} onMouseLeave={() => setHot(null)}
                 onFocus={() => setHot(p.id)} onBlur={() => setHot(null)}
                 aria-label={'Open case file ' + p.no + ': ' + p.title}
+                style={{ zIndex: hot === p.id ? 20 : 1 }}
                 className={'gnode absolute left-0 top-0 pointer-events-auto font-mono text-[9px] tracking-wider border px-1.5 py-0.5 whitespace-nowrap transition-colors duration-150 ' +
                   ((hot === p.id || lock === p.id) ? 'bg-signal text-paper border-signal' : 'bg-paper text-ink border-ink hover:bg-signal hover:text-paper hover:border-signal')}
               >
                 {p.no}<span className="gname"> · {p.title.toUpperCase()}</span>
+                {hot === p.id && (
+                  <span className="gthumb absolute top-1/2 block w-[132px] border border-ink bg-paper shadow-[4px_4px_0_rgba(24,24,24,0.9)] pointer-events-none text-ink" style={{ transform: 'translateY(-50%)' }}>
+                    <span className="block h-[84px] overflow-hidden"><PreviewArt key={p.id} art={p.art} /></span>
+                    <span className="block border-t border-ink px-1.5 py-0.5 text-[8px] tracking-[0.2em]">PLATE {p.no}</span>
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -895,7 +1365,7 @@
     /* ================================================================
        TOP BAR — brand / nav / live clock / EDITORIAL ↔ BLUEPRINT toggle
     ================================================================ */
-    function TopBar({ systemView, onToggle }) {
+    function TopBar({ systemView, onToggle, sound, onSound }) {
       const [time, setTime] = useState('');
       useEffect(() => {
         const tick = () => setTime(new Date().toLocaleTimeString('en-GB', { hour12: false, timeZone: 'Asia/Kolkata' }));
@@ -907,7 +1377,7 @@
       const dim = d ? 'text-paper/50' : 'text-ink/50';
 
       return (
-        <header className={'fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-sm transition-colors duration-300 ' + (d ? 'bg-ink/95 border-signal/40 text-paper' : 'bg-paper/90 border-hair text-ink')}>
+        <header className={'noprint fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-sm transition-colors duration-300 ' + (d ? 'bg-ink/95 border-signal/40 text-paper' : 'bg-paper/90 border-hair text-ink')}>
           <div className="relative max-w-[1500px] mx-auto px-5 md:px-8 h-14 flex items-center justify-between gap-4">
 
             <a href="#top" className="flex items-center gap-3 group">
@@ -925,10 +1395,16 @@
             </nav>
 
             <div className="flex items-center gap-4">
-              <div className={'hidden sm:flex flex-col items-end leading-none font-mono text-[10px] ' + dim}>
+              <div className={'hidden sm:flex flex-col items-end leading-none font-mono text-[10px] tabular-nums ' + dim}>
                 <span className={d ? 'text-paper' : 'text-ink'}>{time} <span className={d ? 'text-paper/40' : 'text-ink/40'}>IST</span></span>
                 <span className="mt-1">HYDERABAD · 17.3850°N 78.4867°E</span>
               </div>
+
+              <button type="button" onClick={onSound} aria-pressed={sound}
+                aria-label={'Mechanical sound ' + (sound ? 'on' : 'off')} title="Mechanical sound (off by default)"
+                className={'btn-press hidden sm:flex items-center gap-2 border px-2.5 py-2 font-mono text-[9px] tracking-[0.2em] ' + (d ? 'border-paper/60 bg-ink text-paper' : 'border-ink bg-paper text-ink')}>
+                <span className={'w-1.5 h-1.5 rounded-full transition-colors ' + (sound ? 'bg-signal shadow-[0_0_6px_1px_rgba(255,79,0,.7)]' : (d ? 'bg-paper/25' : 'bg-ink/20'))}></span>SND
+              </button>
 
               <button
                 onClick={() => onToggle(!systemView)}
@@ -1016,7 +1492,7 @@
                 ISSUE 01 — MACHINE LEARNING &amp; AI · CLASS OF 2028
               </div>
 
-              <h1 className="font-serif leading-[0.98] tracking-tight" style={{ fontSize: 'clamp(2.6rem, 6.2vw, 5.6rem)' }}>
+              <h1 className="font-serif leading-[0.98] tracking-tight" style={{ fontSize: 'clamp(2.4rem, 5.6vw, 5rem)' }}>
                 <Decode text="I build ML systems" /><br />
                 <em className="text-signal not-italic font-bold"><Decode text="end to end," delay={90} /></em><br />
                 <Decode text="from model" delay={180} /> <em className="italic font-normal"><Decode text="to product." delay={180} /></em>
@@ -1216,22 +1692,190 @@
     }
 
     /* ================================================================
+       EXHIBIT PLATES — a second, documentary plate per case file. Each one is labelled for what it
+       is: MEASURED (numbers from the write-up), SCHEMATIC or WIREFRAME (redrawn, not a screenshot).
+    ================================================================ */
+    function Exhibit({ kind }) {
+      const ink = '#181818', sig = '#FF4F00', hair = '#D8D3C8';
+      const S = { width: '100%', height: '100%', display: 'block' };
+      const T = { fontFamily: 'IBM Plex Mono', fontSize: 8, fill: ink };
+      const Tb = { ...T, fontWeight: 700 };
+      const Tl = { ...T, fontSize: 7, fill: '#6b675f' };
+      const Paper = (
+        <>
+          <defs><pattern id="xg" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" fill="none" stroke={hair} strokeWidth=".5" /></pattern></defs>
+          <rect width="300" height="190" fill="#F4F1EA" />
+          <rect width="300" height="190" fill="url(#xg)" />
+        </>
+      );
+
+      /* MEASURED — the two load-test runs at concurrency 8 */
+      if (kind === 'loadtest') {
+        const bar = (x, h, c, label, name) => (
+          <g key={name + x}>
+            <rect x={x} y={150 - h} width="30" height={h} fill={c}>
+              <Sm attributeName="height" from="0" to={h} dur=".9s" fill="freeze" />
+              <Sm attributeName="y" from="150" to={150 - h} dur=".9s" fill="freeze" />
+            </rect>
+            <text x={x + 15} y={150 - h - 5} textAnchor="middle" style={Tb}>{label}</text>
+            <text x={x + 15} y="162" textAnchor="middle" style={Tl}>{name}</text>
+          </g>
+        );
+        return (
+          <svg viewBox="0 0 300 190" style={S}>
+            {Paper}
+            <text x="28" y="22" style={Tb}>SUCCESS RATE</text>
+            <text x="160" y="22" style={Tb}>P99 LATENCY</text>
+            <line x1="28" y1="150" x2="150" y2="150" stroke={ink} />
+            <line x1="160" y1="150" x2="282" y2="150" stroke={ink} />
+            {bar(44, 96.25, ink, '87.5%', 'RUN 1')}
+            {bar(94, 110, sig, '100%', 'RUN 2')}
+            {bar(176, 57.6, ink, '1.1 s', 'RUN 1')}
+            {bar(226, 110, sig, '2.1 s', 'RUN 2')}
+            <text x="150" y="180" textAnchor="middle" style={Tl}>SEMAPHORE TIMEOUT 0.2 s → 10 s · CONCURRENCY 8</text>
+          </svg>
+        );
+      }
+
+      /* WIREFRAME — the refusal state of the answer panel */
+      if (kind === 'refusal') {
+        return (
+          <svg viewBox="0 0 300 190" style={S}>
+            {Paper}
+            <rect x="12" y="10" width="276" height="160" fill="#F4F1EA" stroke={ink} strokeDasharray="4 3" />
+            <rect x="24" y="22" width="252" height="22" fill="none" stroke={ink} />
+            <text x="32" y="36" style={T}>QUERY</text>
+            <line x1="68" y1="28" x2="68" y2="38" stroke={ink}><Sm attributeName="opacity" values="1;0" dur="1s" calcMode="discrete" repeatCount="indefinite" /></line>
+            {['FAST', 'DEEP', 'AUTO'].map((m, i) => (
+              <g key={m}>
+                <rect x={24 + i * 48} y="52" width="42" height="14" fill="none" stroke={i === 2 ? sig : ink} />
+                <text x={45 + i * 48} y="62" textAnchor="middle" style={{ ...Tl, fill: i === 2 ? sig : '#6b675f' }}>{m}</text>
+              </g>
+            ))}
+            <rect x="24" y="76" width="252" height="82" fill="none" stroke={sig} strokeWidth="1.5" strokeDasharray="5 3" />
+            <text x="150" y="104" textAnchor="middle" style={{ ...Tb, fontSize: 12, fill: sig }}>NO VERIFIED ANSWER FOUND</text>
+            <rect x="70" y="116" width="160" height="4" fill={hair} />
+            <rect x="90" y="126" width="120" height="4" fill={hair} />
+            <text x="150" y="148" textAnchor="middle" style={Tl}>CITATION CHECK ✕</text>
+            <text x="12" y="184" style={Tl}>WIREFRAME · NOT A SCREENSHOT</text>
+          </svg>
+        );
+      }
+
+      /* SCHEMATIC — the tier steps follow the rolling performance line */
+      if (kind === 'tiers') {
+        const perf = 'M24 124 L52 112 L82 94 L112 100 L142 72 L172 66 L202 90 L232 110 L262 120';
+        const tier = 'M24 130 H96 V100 H156 V70 H190 V100 H238 V130 H270';
+        const dots = [[96, 100], [156, 70], [190, 100], [238, 130]];
+        return (
+          <svg viewBox="0 0 300 190" style={S}>
+            {Paper}
+            {[['TIER 3', 70], ['TIER 2', 100], ['TIER 1', 130]].map(([l, y]) => (
+              <g key={l}><line x1="34" y1={y} x2="284" y2={y} stroke={hair} strokeDasharray="2 4" /><text x="4" y={y + 2.5} style={{ ...Tl, fontSize: 6.5 }}>{l}</text></g>
+            ))}
+            <g transform="translate(12 0)">
+              <path d={tier} fill="none" stroke={ink} strokeWidth="1.2" strokeDasharray="4 3" />
+              <path d={perf} fill="none" stroke={sig} strokeWidth="2" pathLength="1" strokeDasharray="1" strokeDashoffset={REDUCE ? 0 : 1}>
+                <Sm attributeName="stroke-dashoffset" from="1" to="0" dur="1.6s" fill="freeze" />
+              </path>
+              {dots.map(([x, y]) => <circle key={x} cx={x} cy={y} r="3" fill="#F4F1EA" stroke={ink} strokeWidth="1.2" />)}
+            </g>
+            <text x="24" y="22" style={Tb}>ROLLING PERFORMANCE → TIER</text>
+            <text x="24" y="40" style={{ ...Tl, fill: sig }}>— performance</text>
+            <text x="96" y="40" style={Tl}>- - tier</text>
+            <text x="12" y="184" style={Tl}>SCHEMATIC · ILLUSTRATIVE ONLY</text>
+          </svg>
+        );
+      }
+
+      /* SCHEMATIC — an intense rain cell routed downhill to a community */
+      if (kind === 'routing') {
+        const cols = 8, rows = 5, cw = 28, ch = 22, ox = 38, oy = 24;
+        const heat = (c, r) => (c === 2 && r === 1) ? 0.9 : (Math.abs(c - 2) + Math.abs(r - 1) === 1 ? 0.35 : 0);
+        const path = 'M' + (ox + 2.5 * cw) + ' ' + (oy + 1.5 * ch) + ' C 120 70 150 74 168 86 S 214 108 ' + (ox + 6.5 * cw) + ' ' + (oy + 4.5 * ch);
+        return (
+          <svg viewBox="0 0 300 190" style={S}>
+            {Paper}
+            {Array.from({ length: cols * rows }).map((_, k) => {
+              const c = k % cols, r = Math.floor(k / cols), h = heat(c, r);
+              return <rect key={k} x={ox + c * cw} y={oy + r * ch} width={cw} height={ch} fill={h ? sig : 'none'} opacity={h || 1} stroke={hair} />;
+            })}
+            <path d={path} fill="none" stroke={ink} strokeWidth="1.6" strokeDasharray="5 4" markerEnd="">
+              <Sm attributeName="stroke-dashoffset" from="18" to="0" dur="1.2s" repeatCount="indefinite" />
+            </path>
+            <rect x={ox + 6 * cw + 6} y={oy + 4 * ch + 4} width="16" height="14" fill={ink} />
+            <path d={'M' + (ox + 6 * cw + 4) + ' ' + (oy + 4 * ch + 4) + ' l10 -8 l10 8 z'} fill={ink} />
+            <text x={ox + 2 * cw} y={oy - 6} style={{ ...Tl, fill: sig }}>INTENSE CELL</text>
+            <text x={ox + 5 * cw - 6} y={oy + 5 * ch + 12} style={Tl}>COMMUNITY</text>
+            <text x="12" y="184" style={Tl}>SCHEMATIC · DOWNHILL FLOW ROUTING</text>
+          </svg>
+        );
+      }
+
+      /* SCHEMATIC — the mic keeps the audible band and drops the ultrasonic chirp */
+      const X = k => 20 + k * 8;
+      return (
+        <svg viewBox="0 0 300 190" style={S}>
+          {Paper}
+          <text x="20" y="22" style={Tb}>MIC PASSBAND AFTER BUILT-IN DSP</text>
+          <path d={'M' + X(0) + ' 140 L' + X(1) + ' 66 H' + X(19) + ' L' + X(20) + ' 140 Z'} fill={hair} stroke={ink} />
+          <rect x={X(8)} y="66" width={X(12) - X(8)} height="74" fill={sig} opacity=".75" />
+          <rect x={X(20)} y="66" width={X(30) - X(20)} height="74" fill="none" stroke={ink} strokeDasharray="3 3" />
+          <line x1={X(20)} y1="66" x2={X(30)} y2="140" stroke={ink} strokeDasharray="3 3" />
+          <line x1={X(30)} y1="66" x2={X(20)} y2="140" stroke={ink} strokeDasharray="3 3" />
+          <line x1="20" y1="140" x2="284" y2="140" stroke={ink} />
+          {[[0, '0'], [8, '8'], [12, '12'], [20, '20'], [30, '30 kHz']].map(([k, l]) => (
+            <g key={k}><line x1={X(k)} y1="140" x2={X(k)} y2="145" stroke={ink} /><text x={X(k)} y="156" textAnchor="middle" style={Tl}>{l}</text></g>
+          ))}
+          <text x={X(10)} y="60" textAnchor="middle" style={{ ...Tb, fill: sig }}>8–12 kHz</text>
+          <text x={X(25)} y="60" textAnchor="middle" style={Tl}>ULTRASONIC</text>
+          <rect x={X(25) - 31} y="96" width="62" height="16" fill="#F4F1EA" stroke={ink} />
+          <text x={X(25)} y="107" textAnchor="middle" style={{ ...Tb, fontSize: 7 }}>FILTERED OUT</text>
+          <text x="12" y="184" style={Tl}>SCHEMATIC · NOT A MEASUREMENT</text>
+        </svg>
+      );
+    }
+
+    function ExhibitFigure({ p }) {
+      const x = p.exhibit;
+      if (!x) return null;
+      return (
+        <figure className="mt-5 border border-ink">
+          <div className="flex items-center justify-between border-b border-ink px-3 py-1.5 font-mono text-[9px] tracking-[0.2em]">
+            <span>EXHIBIT {p.no}-B — {x.title.toUpperCase()}</span>
+            <span className="text-signal">{x.tag}</span>
+          </div>
+          <div className="h-[240px] overflow-hidden bg-paper"><Exhibit key={p.id} kind={x.kind} /></div>
+          <figcaption className="border-t border-hair px-3 py-2 font-mono text-[9px] leading-relaxed text-ink/55">{x.cap}</figcaption>
+        </figure>
+      );
+    }
+
+    /* ================================================================
        CASE DRAWER — slide-over case study (lives at App level so the
        index and the globe can both open it)
     ================================================================ */
     function CaseDrawer({ project, onClose, onSelect }) {
       const open = !!project;
-      const asideRef = useRef(null), bodyRef = useRef(null), closeRef = useRef(null), last = useRef(null);
+      const asideRef = useRef(null), bodyRef = useRef(null), closeRef = useRef(null), last = useRef(null), navRef = useRef(null);
       if (project) last.current = project;            /* keep content on screen while it slides out */
       const p = project || last.current;
 
       useEffect(() => {
         if (!open) return;
-        const onKey = e => e.key === 'Escape' && onClose();
+        const onKey = e => {
+          if (e.key === 'Escape') { onClose(); return; }
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          const t = e.target;
+          if (t && t.closest && t.closest('input, textarea, [role="combobox"]')) return;
+          const nv = navRef.current;
+          if (nv) { e.preventDefault(); onSelect(e.key === 'ArrowLeft' ? nv.prev : nv.next); }
+        };
         window.addEventListener('keydown', onKey);
         document.body.style.overflow = 'hidden';
         return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
-      }, [open, onClose]);
+      }, [open, onClose, onSelect]);
 
       useEffect(() => {
         const el = asideRef.current;
@@ -1245,6 +1889,7 @@
       const idx = p ? PROJECTS.findIndex(x => x.id === p.id) : 0;
       const prev = PROJECTS[(idx + PROJECTS.length - 1) % PROJECTS.length];
       const next = PROJECTS[(idx + 1) % PROJECTS.length];
+      navRef.current = { prev, next };
       const L = (p && p.links) || {};
       const actions = [['repo', 'CODE', 'github'], ['demo', 'LIVE DEMO', 'external-link'], ['writeup', 'WRITE-UP', 'file-text']].filter(([k]) => L[k]);
 
@@ -1275,6 +1920,8 @@
                   <div className="mt-6 border border-ink h-[220px] overflow-hidden">
                     <PreviewArt key={p.id} art={p.art} />
                   </div>
+
+                  <ExhibitFigure p={p} />
 
                   <div className="mt-5 flex flex-wrap gap-3">
                     {actions.length > 0 ? actions.map(([k, label, icon]) => (
@@ -1316,8 +1963,9 @@
                     </div>
                   </div>
 
-                  <blockquote className="mt-8 border-l-2 border-signal pl-4 font-serif italic text-xl leading-snug text-ink/85">
-                    “{p.impact}”
+                  <blockquote className="relative mt-8 border-l-2 border-signal pl-4 pt-9 font-serif italic text-xl leading-snug text-ink/85">
+                    <span aria-hidden="true" className="absolute left-3 select-none font-serif font-black not-italic text-signal" style={{ top: '-0.2rem', fontSize: '4.4rem', lineHeight: 1 }}>“</span>
+                    <span className="relative">{p.impact}</span>
                   </blockquote>
 
                   <div className="mt-8 pt-5 border-t border-hair grid grid-cols-2 gap-3 font-mono text-[10px] tracking-wider">
@@ -1330,6 +1978,8 @@
                       <span className="font-bold">{next.no} {next.title}</span>
                     </button>
                   </div>
+
+                  <div className="mt-4 text-center font-mono text-[9px] tracking-[0.25em] text-ink/35">← → TO BROWSE · ESC TO CLOSE</div>
 
                   <div className="h-6"></div>
                 </div>
@@ -1346,6 +1996,13 @@
     function ContactSheet() {
       const stripRef = useRef(null);
       const drag = useRef({ on: false, x: 0, sl: 0, moved: false });
+      const [latest, setLatest] = useState(null);
+      useEffect(() => {
+        let live = true;
+        loadLatest().then(x => { if (live && x) setLatest(x); }).catch(() => { });
+        return () => { live = false; };
+      }, []);
+      const frames = latest ? [latest, ...SHEET] : SHEET;
 
       const onDown = e => {
         const el = stripRef.current;
@@ -1380,7 +2037,7 @@
             className="filmstrip flex gap-4 overflow-x-auto px-5 md:px-8 pb-2 select-none"
             style={{ borderTop: '2px dashed #D8D3C8', borderBottom: '2px dashed #D8D3C8', paddingTop: '14px', paddingBottom: '14px' }}
           >
-            {SHEET.map((item, i) => {
+            {frames.map((item, i) => {
               const Tag = item.href ? 'a' : 'div';
               const extra = item.href
                 ? { href: item.href, target: '_blank', rel: 'noreferrer', draggable: false, onClick: e => { if (drag.current.moved) e.preventDefault(); } }
@@ -1388,11 +2045,11 @@
               return (
                 <Tag key={i} {...extra} className="frame-card shrink-0 w-[240px] md:w-[270px] border border-ink bg-paper flex flex-col">
                   <div className="flex items-center justify-between border-b border-hair px-3 py-2 font-mono text-[8px] tracking-[0.25em] text-ink/45">
-                    <span>FR {String(i + 1).padStart(2, '0')}</span><span className="text-signal">{item.tag}</span>
+                    <span>FR {String(i + 1).padStart(2, '0')}{item.date ? ' · ' + item.date : ''}</span><span className="text-signal">{item.tag}</span>
                   </div>
                   <div className="px-4 py-6 flex-1">
                     <div className="mb-4"><Icon name={item.icon} className="w-7 h-7 text-ink" /></div>
-                    <div className="font-serif font-bold text-xl leading-tight">{item.title}</div>
+                    <div className="font-serif font-bold text-xl leading-tight line-clamp-4">{item.title}</div>
                     <div className="font-mono text-[10px] text-ink/55 mt-2 leading-relaxed">{item.meta}</div>
                   </div>
                   <div className="border-t border-hair px-3 py-2 flex justify-between font-mono text-[8px] text-ink/35 tracking-widest">
@@ -1419,6 +2076,7 @@
           t.value = SITE.email; document.body.appendChild(t); t.select();
           document.execCommand('copy'); t.remove();
         }
+        sndStamp();
         setCopied(true);
         setTimeout(() => setCopied(false), 2200);
       };
@@ -1462,10 +2120,6 @@
                   </a>
                 ))}
               </div>
-            </div>
-
-            <div className="mt-14 pt-5 border-t border-hair flex flex-col md:flex-row justify-between gap-3 font-mono text-[9px] tracking-[0.2em] text-ink/40">
-
             </div>
           </div>
         </footer>
@@ -1519,6 +2173,31 @@
       );
     }
 
+    /* Back-to-top and a print button for the blueprint view. Printing here gives the SPEC SHEET:
+       the header and every pipeline, set on white (see @media print). */
+    function SpecTools() {
+      const [show, setShow] = useState(false);
+      useEffect(() => {
+        const f = () => setShow(window.scrollY > 500);
+        f();
+        window.addEventListener('scroll', f, { passive: true });
+        return () => window.removeEventListener('scroll', f);
+      }, []);
+      const base = 'btn-press spec-btn border border-signal bg-ink text-paper font-mono text-[10px] tracking-[0.15em] px-4 py-3 inline-flex items-center gap-2';
+      return (
+        <div className="noprint fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+          {show && (
+            <button type="button" className={base} aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' })}>
+              <Icon name="arrow-up" className="w-3.5 h-3.5" /> TOP
+            </button>
+          )}
+          <button type="button" className={base} onClick={() => window.print()}>
+            <Icon name="printer" className="w-3.5 h-3.5" /> PRINT SPEC SHEET
+          </button>
+        </div>
+      );
+    }
+
     function SystemSheet() {
       const grid = {
         backgroundImage: 'linear-gradient(rgba(244,241,234,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(244,241,234,.05) 1px, transparent 1px)',
@@ -1540,9 +2219,10 @@
       ];
 
       return (
-        <main id="top" className="relative min-h-screen font-mono text-paper pt-24 pb-24" style={grid}>
+        <main id="top" className="spec-main relative min-h-screen font-mono text-paper pt-24 pb-24" style={grid}>
           <div className="max-w-[1100px] mx-auto px-5 md:px-8">
             <div className="text-[10px] tracking-[0.3em] text-signal mb-4">BLUEPRINT — HOW EVERYTHING IS BUILT</div>
+            <SpecTools />
             <h1 className="font-serif font-bold tracking-tight leading-[0.95]" style={{ fontSize: 'clamp(2.4rem, 6vw, 4.8rem)' }}>Mokshita V P</h1>
 
             <dl className="mt-8 border-t border-paper/30">
@@ -1580,7 +2260,7 @@
               </section>
             ))}
 
-            <section className="mt-16 border-t-2 border-paper pt-6">
+            <section className="spec-hide mt-16 border-t-2 border-paper pt-6">
               <h2 className="font-serif font-bold text-3xl md:text-4xl tracking-tight">Toolchain</h2>
               <dl className="mt-5">
                 {SKILLS.map(([k, v]) => (
@@ -1592,7 +2272,7 @@
               </dl>
             </section>
 
-            <section className="mt-16 border-t-2 border-paper pt-6">
+            <section className="spec-hide mt-16 border-t-2 border-paper pt-6">
               <h2 className="font-serif font-bold text-3xl md:text-4xl tracking-tight">Contact</h2>
               <dl className="mt-5">
                 {links.map(([k, label, href]) => (
@@ -1701,6 +2381,7 @@
 
       useEffect(() => {
         const dur = 720, ease = 'cubic-bezier(.65,0,.35,1)';
+        sndWhir(dur / 1000);
         const a = layer.current.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: dur, easing: ease, fill: 'forwards' });
         const b = line.current.animate([{ left: '0%' }, { left: '100%' }], { duration: dur, easing: ease, fill: 'forwards' });
         let f;
@@ -1729,6 +2410,246 @@
       );
     }
 
+    /* ================================================================
+       MARQUEE — each topic jumps to its section; the belt pauses on hover or focus.
+       Two identical halves, so the -50% loop is seamless.
+    ================================================================ */
+    const MARQUEE = [['MACHINE LEARNING', '#works'], ['COMPUTER VISION', '#works'], ['RAG', '#works'], ['FULL-STACK', '#works'], ['TECHNICAL WRITING', '#sheet']];
+    function Marquee() {
+      const el = useRef(null), tw = useRef(null);
+      useEffect(() => {
+        if (!window.gsap || REDUCE) return;
+        tw.current = gsap.to(el.current, { xPercent: -50, ease: 'none', duration: 40, repeat: -1 });
+        return () => { if (tw.current) tw.current.kill(); };
+      }, []);
+      const hold = on => () => { if (tw.current) { if (on) tw.current.pause(); else tw.current.resume(); } };
+      return (
+        <nav aria-label="Topics" className="border-y border-hair overflow-hidden py-2 bg-paper2"
+          onMouseEnter={hold(true)} onMouseLeave={hold(false)} onFocus={hold(true)} onBlur={hold(false)}>
+          <div ref={el} className="flex w-max whitespace-nowrap font-mono text-[10px] tracking-[0.3em] text-ink/45">
+            {[0, 1].map(h => (
+              <div key={h} className="flex shrink-0" aria-hidden={h === 1 ? 'true' : undefined}>
+                {[0, 1, 2].map(r => MARQUEE.map(([label, href]) => {
+                  const real = h === 0 && r === 0;
+                  return (
+                    <React.Fragment key={r + label}>
+                      <a href={href} tabIndex={real ? undefined : -1} className="hover:text-signal transition-colors px-2">{label}</a>
+                      <span aria-hidden="true" className="px-1">·</span>
+                    </React.Fragment>
+                  );
+                }))}
+              </div>
+            ))}
+          </div>
+        </nav>
+      );
+    }
+
+    /* ================================================================
+       FOLIO — a thin "SHEET N / 04" marker on the right edge that advances with scroll
+    ================================================================ */
+    const FOLIO_IDS = ['works', 'record', 'sheet', 'contact'];
+    function Folio() {
+      const [s, setS] = useState({ n: 0, p: 0 });
+      useEffect(() => {
+        let raf = 0;
+        const calc = () => {
+          raf = 0;
+          const y = window.scrollY, vh = window.innerHeight;
+          const max = Math.max(1, document.documentElement.scrollHeight - vh);
+          let n = 0;
+          FOLIO_IDS.forEach((id, i) => {
+            const el = document.getElementById(id);
+            if (el && el.getBoundingClientRect().top < vh * 0.45) n = i + 1;
+          });
+          if (y >= max - 4) n = FOLIO_IDS.length;
+          const p = Math.min(1, y / max);
+          setS(o => (o.n === n && Math.abs(o.p - p) < 0.004) ? o : { n, p });
+        };
+        const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
+        calc();
+        window.addEventListener('scroll', on, { passive: true });
+        window.addEventListener('resize', on);
+        return () => { if (raf) cancelAnimationFrame(raf); window.removeEventListener('scroll', on); window.removeEventListener('resize', on); };
+      }, []);
+      return (
+        <div aria-hidden="true" className="noprint hidden lg:flex fixed right-3 top-1/2 z-40 flex-col items-center gap-3 font-mono text-[9px] tracking-[0.25em] text-ink/50 pointer-events-none" style={{ transform: 'translateY(-50%)' }}>
+          <span className="tabular-nums" style={{ writingMode: 'vertical-rl' }}>{s.n ? 'SHEET 0' + s.n + ' / 04' : 'COVER'}</span>
+          <span className="relative block w-px h-24 bg-hair">
+            <span className="absolute left-0 top-0 block w-px bg-signal" style={{ height: (s.p * 100).toFixed(1) + '%' }}></span>
+          </span>
+        </div>
+      );
+    }
+
+    /* ================================================================
+       PRESS SHEET — what Ctrl/Cmd+P prints from the editorial view: one A4 page set from the same
+       data as the site (works with plate numbers, record, honours, skills, colophon with folio).
+       Hidden on screen; the interactive layers are hidden on paper.
+    ================================================================ */
+    function PrintSheet() {
+      const links = [['EMAIL', SITE.email], ['GITHUB', 'github.com/Mokshitavp1'], ['LINKEDIN', 'linkedin.com/in/mokshita-v-p-479296347'], ['FREECODECAMP', 'freecodecamp.org/news/author/vpmokshita'], ['MEDIUM', 'medium.com/@mokshitavp']];
+      const honours = SHEET.filter(s => s.tag === 'HONOURS');
+      const Rows = ({ rows }) => rows.map(([k, v]) => <div className="pp-row" key={k}><b>{k}</b><i></i><span>{v}</span></div>);
+      return (
+        <div className="print-only pp">
+          <header className="pp-mast">
+            <div className="pp-kicker">ISSUE 01 — MACHINE LEARNING &amp; AI · CLASS OF 2028</div>
+            <h1 className="pp-name">Mokshita V P</h1>
+            <p className="pp-sum">Third-year AI &amp; ML student at Symbiosis Institute of Technology, Hyderabad, with hands-on experience in Python, computer vision, RAG and full-stack development. I build end-to-end systems - from an on-device legal RAG assistant to the adaptive engine in a dementia-care platform - and write about how the pieces fit together on freeCodeCamp. Open to internships and opportunities.</p>
+            <div className="pp-links">{links.map(([k, v]) => <span key={k}><b>{k}</b>{v}</span>)}</div>
+          </header>
+
+          <h2 className="pp-h">§ 01 — Selected works</h2>
+          {PROJECTS.map(p => (
+            <article className="pp-plate" key={p.id}>
+              <div className="pp-no">PLATE N°{p.no}</div>
+              <div>
+                <div><span className="pp-title">{p.title}</span><span className="pp-sub">{p.type.toUpperCase()} · {p.year}</span></div>
+                <p>{p.role}</p>
+                <div className="pp-meta">{p.metrics.map(([k, v]) => <span key={k}><b>{k}</b><MetricValue p={p} k={k} v={v} /></span>)}</div>
+                <div className="pp-meta"><span>{p.stack.join(' · ')}</span></div>
+              </div>
+            </article>
+          ))}
+
+          <div className="pp-cols">
+            <div>
+              <h2 className="pp-h">§ 02 — The record</h2>
+              <Rows rows={EDUCATION} />
+              <Rows rows={ROLES} />
+            </div>
+            <div>
+              <h2 className="pp-h">§ 03 — Honours &amp; writing</h2>
+              {honours.map((h, i) => <div className="pp-row" key={i}><b>{h.title}</b><i></i><span>{h.meta}</span></div>)}
+              <div className="pp-row"><b>freeCodeCamp</b><i></i><span>2 technical articles</span></div>
+              <div className="pp-row"><b>Medium</b><i></i><span>InPlainEnglish</span></div>
+            </div>
+          </div>
+
+          <h2 className="pp-h">Skills</h2>
+          <Rows rows={SKILLS.map(([k, v]) => [k, v])} />
+        </div>
+      );
+    }
+
+    /* ================================================================
+       PLATE ROOM — the unlisted page at /#plates. All five prints running at once; each plate leans
+       toward the cursor and shows a registration crosshair. EXPORT OG IMAGE renders og.png.
+    ================================================================ */
+    function PlateCard({ p }) {
+      const card = useRef(null), tilt = useRef(null), cross = useRef(null), read = useRef(null);
+      useEffect(() => {
+        if (REDUCE) return;
+        const move = e => {
+          const r = card.current.getBoundingClientRect();
+          const W = window.innerWidth || 1, H = window.innerHeight || 1;
+          const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (W / 2)));
+          const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (H / 2)));
+          tilt.current.style.transform = 'perspective(900px) rotateX(' + (-dy * 7).toFixed(2) + 'deg) rotateY(' + (dx * 9).toFixed(2) + 'deg)';
+          const a = cross.current.parentElement.getBoundingClientRect();
+          const inside = e.clientX >= a.left && e.clientX <= a.right && e.clientY >= a.top && e.clientY <= a.bottom;
+          cross.current.style.opacity = inside ? '1' : '0';
+          if (inside) {
+            cross.current.style.setProperty('--cx', (e.clientX - a.left) + 'px');
+            cross.current.style.setProperty('--cy', (e.clientY - a.top) + 'px');
+            read.current.textContent = 'X ' + ((e.clientX - a.left) / a.width).toFixed(2) + '  Y ' + ((e.clientY - a.top) / a.height).toFixed(2);
+          }
+        };
+        window.addEventListener('pointermove', move);
+        return () => window.removeEventListener('pointermove', move);
+      }, []);
+      return (
+        <div ref={card} style={{ perspective: 1000 }}>
+          <div ref={tilt} className="border border-ink bg-paper shadow-[8px_8px_0_rgba(24,24,24,0.9)]" style={{ transition: 'transform .14s ease-out', willChange: 'transform' }}>
+            <div className="flex items-center justify-between border-b border-ink px-3 py-1.5 font-mono text-[9px] tracking-[0.2em]">
+              <span>PLATE {p.no} — {p.title.toUpperCase()}</span><span className="text-signal">{p.year}</span>
+            </div>
+            <div className="relative aspect-[300/190] overflow-hidden" data-plate={p.art}>
+              <PreviewArt art={p.art} />
+              <div ref={cross} className="absolute inset-0 pointer-events-none" style={{ opacity: 0, transition: 'opacity .15s' }}>
+                <span className="absolute top-0 bottom-0 w-px bg-signal/70" style={{ left: 'var(--cx, 0px)' }}></span>
+                <span className="absolute left-0 right-0 h-px bg-signal/70" style={{ top: 'var(--cy, 0px)' }}></span>
+              </div>
+            </div>
+            <div className="flex items-center justify-between border-t border-ink px-3 py-1.5 font-mono text-[9px] tracking-[0.15em] text-ink/55">
+              <span>{p.type.toUpperCase()}</span><span ref={read} className="tabular-nums text-ink/40">X 0.00  Y 0.00</span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function PlatesPage({ onExit }) {
+      useEffect(() => {
+        const f = e => { if (e.key === 'Escape') onExit(); };
+        window.addEventListener('keydown', f);
+        return () => window.removeEventListener('keydown', f);
+      }, []);
+
+      /* Draws the sonar plate into a 1200×630 editorial card and downloads it as og.png.
+         The SVG is rasterised as an image, which cannot load web fonts, so the type falls back to Georgia. */
+      const exportOG = () => {
+        const s = document.querySelector('[data-plate="sonar"] svg');
+        const art = s ? s.innerHTML : '';
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">'
+          + '<rect width="1200" height="630" fill="#F4F1EA"/>'
+          + '<rect x="24" y="24" width="1152" height="582" fill="none" stroke="#181818" stroke-width="2"/>'
+          + '<rect x="56" y="62" width="14" height="14" fill="#FF4F00"/>'
+          + '<text x="84" y="75" font-family="IBM Plex Mono, Menlo, monospace" font-size="17" letter-spacing="4" fill="#6b675f">ISSUE 01 — MACHINE LEARNING &amp; AI · CLASS OF 2028</text>'
+          + '<text x="56" y="215" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="92" fill="#181818">Mokshita V P</text>'
+          + '<text x="56" y="318" font-family="Fraunces, Georgia, serif" font-size="42" fill="#181818">I build ML systems</text>'
+          + '<text x="56" y="372" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="42" fill="#FF4F00">end to end,</text>'
+          + '<text x="56" y="426" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="42" fill="#181818">from model to product.</text>'
+          + '<line x1="56" y1="506" x2="640" y2="506" stroke="#181818" stroke-width="2"/>'
+          + '<text x="56" y="548" font-family="IBM Plex Mono, Menlo, monospace" font-size="18" letter-spacing="2" fill="#181818">COMPUTER VISION · RAG · FULL-STACK</text>'
+          + '<text x="56" y="578" font-family="IBM Plex Mono, Menlo, monospace" font-size="15" letter-spacing="2" fill="#6b675f">OPEN TO INTERNSHIPS · HYDERABAD</text>'
+          + '<rect x="700" y="250" width="450" height="285" fill="none" stroke="#181818" stroke-width="2"/>'
+          + '<g transform="translate(700 250) scale(1.5)">' + art + '</g>'
+          + '</svg>';
+        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = 1200; c.height = 630;
+          c.getContext('2d').drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+          c.toBlob(b => {
+            if (!b) return;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(b); a.download = 'og.png';
+            document.body.appendChild(a); a.click(); a.remove();
+          }, 'image/png');
+        };
+        img.src = url;
+      };
+
+      return (
+        <div className="fixed inset-0 z-[70] overflow-auto bg-paper text-ink font-serif">
+          <div className="max-w-[1500px] mx-auto px-5 md:px-8 py-6">
+            <div className="flex items-center justify-between border-b-2 border-ink pb-3 font-mono text-[10px] tracking-[0.2em]">
+              <span className="flex items-center gap-3"><span className="w-2.5 h-2.5 bg-signal"></span>MOKSHITA VP · PLATE ROOM</span>
+              <button type="button" onClick={onExit} className="btn-press border border-ink bg-paper px-3 py-2">← BACK TO ARCHIVE</button>
+            </div>
+            <div className="grid gap-8 py-8 sm:grid-cols-2 lg:grid-cols-3">
+              {PROJECTS.map(p => <PlateCard key={p.id} p={p} />)}
+              <div className="flex flex-col justify-between border border-dashed border-ink/50 p-5">
+                <div>
+                  <div className="font-mono text-[10px] tracking-[0.3em] text-ink/50 mb-3">UNLISTED · #PLATES</div>
+                  <h1 className="font-serif font-bold tracking-tight text-4xl leading-none">The Plate Room</h1>
+                  <p className="mt-4 text-[15px] leading-relaxed text-ink/75">All five prints from the archive, running at once. Move the cursor: each plate leans toward it and reads out where you are on the sheet.</p>
+                </div>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <button type="button" onClick={exportOG} className="btn-press border border-ink bg-signal text-paper px-4 py-3 font-mono text-[10px] tracking-[0.15em]">EXPORT OG IMAGE · 1200×630</button>
+                  <button type="button" onClick={onExit} className="btn-press border border-ink bg-ink text-paper px-4 py-3 font-mono text-[10px] tracking-[0.15em]">BACK</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+
     function App() {
       const [systemView, setSystemView] = useState(false);
       const [drawer, setDrawer] = useState(null);
@@ -1738,6 +2659,8 @@
       const [pal, setPal] = useState(false);
       const prevFocus = useRef(null);
       const [toast, setToast] = useState('');
+      const [plates, setPlates] = useState(() => window.location.hash === '#plates');   /* unlisted page */
+      const [snd, setSnd] = useState(false);
       const close = useCallback(() => setDrawer(null), []);
       const toggle = useCallback(v => {
         if (busy.current) return;
@@ -1773,6 +2696,7 @@
           t.value = SITE.email; document.body.appendChild(t); t.select();
           document.execCommand('copy'); t.remove();
         }
+        sndStamp();
         flash('EMAIL COPIED');
       };
       const downloadResume = () => {
@@ -1782,12 +2706,20 @@
       const openProject = p => {
         if (systemView) { pend.current = p; toggle(false); } else setDrawer(p);
       };
+      const toggleSound = () => {
+        const v = !SND.on;
+        SND.on = v; setSnd(v);
+        if (v) sndClick();
+        flash(v ? 'SOUND ON' : 'SOUND OFF');
+      };
       const ext = url => () => window.open(url, '_blank', 'noopener');
       const palItems = [
         ...PROJECTS.map(p => ({ group: 'WORKS', label: p.no + '  ' + p.title, hint: p.type.toUpperCase(), kw: p.stack.join(' '), run: () => openProject(p) })),
         { group: 'ACTIONS', label: systemView ? 'Switch to Editorial view' : 'Switch to Blueprint view', hint: 'TOGGLE', kw: 'blueprint editorial view flip system', run: () => toggle(!systemView) },
         { group: 'ACTIONS', label: 'Open resume', hint: 'PDF', kw: 'cv download', run: downloadResume },
         { group: 'ACTIONS', label: 'Copy email address', hint: SITE.email, kw: 'contact mail hire', run: copyEmail },
+        { group: 'ACTIONS', label: snd ? 'Turn press sounds off' : 'Turn press sounds on', hint: 'SND', kw: 'audio sound click mute', run: toggleSound },
+        { group: 'ACTIONS', label: systemView ? 'Print the spec sheet' : 'Print the press sheet', hint: 'CTRL+P', kw: 'print pdf cv', run: () => window.print() },
         { group: 'LINKS', label: 'GitHub', hint: 'github.com/Mokshitavp1', kw: 'code repo', run: ext(SITE.github) },
         { group: 'LINKS', label: 'LinkedIn', hint: 'linkedin.com', kw: 'profile', run: ext(SITE.linkedin) },
         { group: 'LINKS', label: 'freeCodeCamp articles', hint: 'freecodecamp.org', kw: 'writing blog', run: ext(SITE.fcc) },
@@ -1796,33 +2728,50 @@
 
       useEffect(() => { document.body.classList.toggle('system', systemView); }, [systemView]);
 
+      /* unlisted #plates route, animated favicon, opt-in press clicks */
+      useEffect(() => {
+        const f = () => setPlates(window.location.hash === '#plates');
+        window.addEventListener('hashchange', f);
+        return () => window.removeEventListener('hashchange', f);
+      }, []);
+      useEffect(() => { document.title = plates ? 'Plate Room - Mokshita VP' : BASE_TITLE; if (plates) window.scrollTo(0, 0); }, [plates]);
+      useEffect(() => animatedFavicon(), []);
+      useEffect(() => {
+        const f = e => { if (SND.on && e.target && e.target.closest && e.target.closest('.btn-press')) sndClick(); };
+        document.addEventListener('pointerdown', f, true);
+        return () => document.removeEventListener('pointerdown', f, true);
+      }, []);
+
       /* entrance + marquee motion for the editorial view (skipped for reduced-motion users) */
       useEffect(() => {
         if (systemView || !window.gsap || REDUCE) return;
         const ctx = gsap.context(() => {
-          gsap.to('#marquee', { xPercent: -50, ease: 'none', duration: 40, repeat: -1 });
           gsap.from('h1', { y: 14, opacity: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity' });
           gsap.from('.work-row', { y: 18, opacity: 0, stagger: 0.05, duration: 0.5, ease: 'power3.out', delay: 0.3, clearProps: 'transform,opacity' });
         });
         return () => ctx.revert();
       }, [systemView]);
 
+      if (plates) {
+        return <PlatesPage onExit={() => {
+          try { history.pushState(null, '', window.location.pathname + window.location.search); } catch (e) { window.location.hash = ''; }
+          setPlates(false);
+        }} />;
+      }
+
       return (
         <div className={'min-h-screen font-serif ' + (systemView ? 'bg-ink text-paper' : 'bg-paper text-ink')}>
-          <TopBar systemView={systemView} onToggle={toggle} />
+          <TopBar systemView={systemView} onToggle={toggle} sound={snd} onSound={toggleSound} />
 
           {systemView ? (
             <SystemSheet />
           ) : (
             <>
+              <div className="screen-only">
               <main>
                 <Hero onOpen={setDrawer} />
 
-                <div className="border-y border-hair overflow-hidden py-2 bg-paper2" aria-hidden="true">
-                  <div className="whitespace-nowrap font-mono text-[10px] tracking-[0.3em] text-ink/45" id="marquee">
-                    {Array(6).fill(' MACHINE LEARNING · COMPUTER VISION · RAG · FULL-STACK · TECHNICAL WRITING · ').join('')}
-                  </div>
-                </div>
+                <Marquee />
 
                 <WorksIndex onOpen={setDrawer} />
                 <Record />
@@ -1831,6 +2780,9 @@
 
               <Footer />
               <CaseDrawer project={drawer} onClose={close} onSelect={setDrawer} />
+              </div>
+              <PrintSheet />
+              <Folio />
             </>
           )}
 
@@ -1842,7 +2794,7 @@
           }} />
 
           {toast && (
-            <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] border-2 border-signal bg-paper text-signal font-mono text-[11px] tracking-[0.2em] px-4 py-2">{toast}</div>
+            <div role="status" className="noprint fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] border-2 border-signal bg-paper text-signal font-mono text-[11px] tracking-[0.2em] px-4 py-2">{toast}</div>
           )}
         </div>
       );
@@ -1854,7 +2806,7 @@
         console.log('%c Mokshita V P %c ML & AI · open to internships and opportunities ',
           'background:#181818;color:#F4F1EA;font:700 13px monospace;padding:4px 0',
           'background:#FF4F00;color:#F4F1EA;font:12px monospace;padding:4px 0');
-        console.log('%cHiring? ' + SITE.email + '\n' + SITE.github + '\nPress Ctrl/Cmd+K on the page to jump around.', 'font:12px monospace;line-height:1.6');
+        console.log('%cHiring? ' + SITE.email + '\n' + SITE.github + '\nPress Ctrl/Cmd+K on the page to jump around.\nPsst: there is an unlisted page at /#plates.', 'font:12px monospace;line-height:1.6');
       } catch (e) { }
     })();
 
