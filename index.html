@@ -48,6 +48,7 @@
     src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 
@@ -1672,9 +1673,23 @@
               <div className="relative lg:scale-[1.08] origin-center">
                 {/* orbit arcs radiate out from the globe's centre, behind the headline */}
                 <svg aria-hidden="true" className="absolute pointer-events-none" style={{ left: '50%', top: '50%', width: 0, height: 0, overflow: 'visible' }}>
-                  <circle cx="0" cy="0" r="300" fill="none" stroke="#D8D3C8" strokeWidth="1" />
-                  <circle cx="0" cy="0" r="460" fill="none" stroke="#D8D3C8" strokeWidth="1" strokeDasharray="3 7" />
-                  <circle cx="0" cy="0" r="640" fill="none" stroke="#D8D3C8" strokeWidth="1" />
+                  <g className="orbit" data-deg="140">
+                    <circle cx="0" cy="0" r="300" fill="none" stroke="#D8D3C8" strokeWidth="1" />
+                    {[0, 90, 180, 270].map(a => <line key={a} x1="300" y1="0" x2="316" y2="0" stroke="#BDB7A8" strokeWidth="1.2" transform={'rotate(' + a + ')'} />)}
+                    <circle cx="300" cy="0" r="3" fill="#F4F1EA" stroke="#BDB7A8" transform="rotate(35)" />
+                  </g>
+                  <g className="orbit" data-deg="-100">
+                    <circle cx="0" cy="0" r="460" fill="none" stroke="#D8D3C8" strokeWidth="1" strokeDasharray="3 7" />
+                    {[20, 140, 260].map(a => <line key={a} x1="452" y1="0" x2="468" y2="0" stroke="#BDB7A8" strokeWidth="1.2" transform={'rotate(' + a + ')'} />)}
+                  </g>
+                  <g className="orbit" data-deg="70">
+                    <circle cx="0" cy="0" r="640" fill="none" stroke="#D8D3C8" strokeWidth="1" />
+                    {[10, 75, 200, 290].map(a => <circle key={a} cx="640" cy="0" r="3.5" fill="#F4F1EA" stroke="#BDB7A8" transform={'rotate(' + a + ')'} />)}
+                  </g>
+                  {/* a packet rides the middle arc, the same orange dot that travels the blueprint lanes */}
+                  <g className="packet">
+                    {[[0, 1, 4], [-3, .45, 3], [-6, .22, 2.4], [-9, .1, 2]].map(([a, o, r]) => <circle key={a} cx="460" cy="0" r={r} fill="#FF4F00" opacity={o} transform={'rotate(' + a + ')'} style={a === 0 ? { filter: 'drop-shadow(0 0 5px rgba(255,79,0,.85))' } : undefined} />)}
+                  </g>
                 </svg>
                 <ProjectGlobe onOpen={onOpen} />
               </div>
@@ -3154,6 +3169,41 @@
         });
         return () => ctx.revert();
       }, [systemView]);
+
+      /* ScrollTrigger motion: ink-draw section headers, arcs turning with scroll, a packet on the orbit, drifting grain */
+      useEffect(() => {
+        if (systemView || plates || !window.gsap || !window.ScrollTrigger || REDUCE) return;
+        gsap.registerPlugin(ScrollTrigger);
+        const ctx = gsap.context(() => {
+          const heads = [...document.querySelectorAll('.screen-only div.font-mono, footer div.font-mono')].filter(e => /^§ 0\d/.test(e.textContent));
+          heads.forEach(k => {
+            const els = [k, k.nextElementSibling].filter(e => e && (e === k || /^H2$/.test(e.tagName)));
+            gsap.fromTo(els, { clipPath: 'inset(-12% 100% -12% 0%)' },
+              { clipPath: 'inset(-12% -2% -12% 0%)', duration: 0.95, ease: 'power2.inOut', stagger: 0.14, clearProps: 'clipPath',
+                scrollTrigger: { trigger: k, start: 'top 90%', once: true } });
+          });
+          document.querySelectorAll('.orbit').forEach(g => {
+            gsap.to(g, { rotation: parseFloat(g.dataset.deg), svgOrigin: '0 0', ease: 'none',
+              scrollTrigger: { trigger: document.body, start: 'top top', end: 'max', scrub: 0.8 } });
+          });
+          const pk = document.querySelector('.packet');
+          if (pk) gsap.to(pk, { rotation: 360, svgOrigin: '0 0', ease: 'none', duration: 26, repeat: -1 });
+        });
+        const grain = document.querySelector('.grain');
+        let raf = 0;
+        const drift = () => { raf = 0; if (grain) grain.style.backgroundPosition = '0px ' + (-window.scrollY * 0.05).toFixed(1) + 'px'; };
+        const onS = () => { if (!raf) raf = requestAnimationFrame(drift); };
+        window.addEventListener('scroll', onS, { passive: true });
+        const rf = () => ScrollTrigger.refresh();
+        window.addEventListener('load', rf);
+        const t = setTimeout(rf, 1500);
+        return () => {
+          clearTimeout(t); if (raf) cancelAnimationFrame(raf);
+          window.removeEventListener('scroll', onS); window.removeEventListener('load', rf);
+          if (grain) grain.style.backgroundPosition = '';
+          ctx.revert();
+        };
+      }, [systemView, plates]);
 
       if (plates) {
         return <><PressFx /><PlatesPage onExit={() => {
